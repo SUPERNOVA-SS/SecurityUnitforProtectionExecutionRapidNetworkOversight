@@ -26,6 +26,11 @@
     .hero h1 { font-size: 2.2em; color: #fff; letter-spacing: 3px; margin-bottom: 10px; }
     .hero p { color: #4d79ff; font-size: 1.1em; letter-spacing: 1px; }
 
+    /* Custom Styles for Yazan Script Section */
+    .script-panel { border: 1px solid #33ff77; background: rgba(8, 18, 24, 0.9); box-shadow: 0 0 20px rgba(51, 255, 119, 0.2); }
+    .code-box { background: rgba(0,0,0,0.9); border: 1px dashed #33ff77; padding: 15px; font-family: monospace; word-break: break-all; margin: 12px 0; color: #33ff77; font-size: 0.95em; }
+    .info-box { background: rgba(15, 23, 42, 0.95); border: 1px solid #33ff77; padding: 15px; margin-bottom: 15px; display: none; font-size: 0.95em; line-height: 1.6; color: #ddd; text-align: right; direction: rtl; }
+
     #status-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; }
     .modal-content { background: #0a0e1a; border: 2px solid #4d79ff; width: 90%; max-width: 600px; padding: 30px; position: relative; box-shadow: 0 0 30px rgba(77, 121, 255, 0.3); }
     .translate-btn { background: #4d79ff; color: #000; border: none; padding: 5px 12px; float: right; cursor: pointer; font-weight: bold; }
@@ -63,6 +68,24 @@
             <h1>S.U.P.E.R.N.O.V.A DIVISION</h1>
             <p>WE PROTECT YOUR GAMES OR ANYTHING BELONGING TO YOU</p>
         </div>
+
+        <!-- NEW: سكربت يزن للكلبشه -->
+        <div class="panel script-panel">
+            <h3 style="color: #33ff77; letter-spacing: 2px; margin-top: 0;">⚡ سكربت يزن للكلبشه</h3>
+            
+            <button onclick="toggleScriptInfo()" style="border-color: #33ff77; color: #33ff77; margin-bottom: 15px;">ℹ️ معلومات السكربت باختصار</button>
+            
+            <div id="script-info-box" class="info-box">
+                <p><strong>تفاصيل السكربت:</strong> سكربت لكل المابات للكلبشه، تكتب اسم الاداة وتحدد الشخص بالكتابه او الاداة.</p>
+                <p><strong>مطور السكربت:</strong> مطورنا العزيز يزن أو LOBODAWNE 👑</p>
+                <p style="color: #33ff77; margin-bottom: 0;"><strong>حالة التطوير:</strong> هناك تحديثات قوية بالمستقبل قادمة قريباً!</p>
+            </div>
+
+            <p style="color: #aaa; font-size: 0.9em; margin-bottom: 5px;">LOADSTRING EXECUTOR:</p>
+            <div class="code-box" id="loadstring-text">loadstring(game:HttpGet("https://raw.githubusercontent.com/SUPERNOVA-SS/zny/main/script.lua"))()</div>
+            <button onclick="copyLoadstring()" style="background: #33ff77; color: #000; font-weight: bold; border-color: #33ff77;">📋 نسخ الـ LOADSTRING</button>
+        </div>
+
         <div class="panel">
             <h3>SYSTEM CAPABILITIES</h3>
             <ul>
@@ -202,7 +225,6 @@
         localStorage.setItem('supernova_requests', JSON.stringify(requests));
         localStorage.setItem('last_submit_time', Date.now());
 
-        // Instant Broadcast Signal to Admin Panel
         sysChannel.postMessage({ type: 'DATA_UPDATED' });
 
         document.getElementById('discord_id').value = "";
@@ -223,6 +245,27 @@
     function toggleTranslation() {
         isArabic = !isArabic;
         renderModalContent();
+    }
+
+    function toggleScriptInfo() {
+        let infoBox = document.getElementById('script-info-box');
+        infoBox.style.display = (infoBox.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function copyLoadstring() {
+        let code = document.getElementById('loadstring-text').innerText;
+        navigator.clipboard.writeText(code).then(() => {
+            let btn = event.target;
+            let originalText = btn.innerText;
+            btn.innerText = "✅ تم النسخ بنجاح!";
+            btn.style.background = "#4d79ff";
+            btn.style.color = "#fff";
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.background = "#33ff77";
+                btn.style.color = "#000";
+            }, 2000);
+        });
     }
 
     function renderModalContent() {
@@ -248,14 +291,14 @@
                     html += `<div style="border-left: 3px solid #ffcc00; padding-left: 10px; margin-bottom: 15px;">
                                 <strong style="color:#ffcc00;">حالة الطلب: قيد الانتظار والمراجعة</strong>
                                 <p style="margin:5px 0; color:#aaa;">انتظر طلبك سيكون بقائمة القبول والرفض وراح يتم تنبيهك لو رجعت الموقع. قد يستغرق الأمر إلى يومين. إذا لم يتم قبولك أو رفضك يمكنك تقديم طلب آخر بعد انقضاء المدة.</p>
-                             </div>`;
+                           </div>`;
                 } else {
                     let color = resp.status === 'ACCEPTED' ? '#33ff77' : '#ff3333';
                     let statusTxt = resp.status === 'ACCEPTED' ? 'تم القبول' : 'تم الرفض';
                     html += `<div style="border-left: 3px solid ${color}; padding-left: 10px; margin-bottom: 15px;">
                                 <strong style="color:${color};">النتيجة: ${statusTxt}</strong>
                                 <p style="margin:5px 0;"><strong>الرسالة:</strong> ${resp.message}</p>
-                             </div>`;
+                           </div>`;
                 }
             });
             body.innerHTML = html;
@@ -272,13 +315,13 @@
                     html += `<div style="border-left: 3px solid #ffcc00; padding-left: 10px; margin-bottom: 15px;">
                                 <strong style="color:#ffcc00;">STATUS: PENDING REVIEW</strong>
                                 <p style="margin:5px 0; color:#aaa;">Wait for your request, it will be in the accept/reject list. You will be notified if you return to the site. It may take up to two days. If not accepted or rejected, you can submit another request.</p>
-                             </div>`;
+                           </div>`;
                 } else {
                     let color = resp.status === 'ACCEPTED' ? '#33ff77' : '#ff3333';
                     html += `<div style="border-left: 3px solid ${color}; padding-left: 10px; margin-bottom: 15px;">
                                 <strong style="color:${color};">DECISION: ${resp.status}</strong>
                                 <p style="margin:5px 0;"><strong>Message:</strong> ${resp.message}</p>
-                             </div>`;
+                           </div>`;
                 }
             });
             body.innerHTML = html;

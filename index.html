@@ -267,6 +267,44 @@ footer{border-top:1px solid var(--line);padding-block:54px 64px;background:#0305
 .footer-bottom .tag{font-family:var(--cond);letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--muted)}
 .footer-bottom .devs-line b{color:var(--ink);letter-spacing:.06em}
 
+/* theme song player — "Counting Footsteps" */
+.theme-player{position:fixed;left:20px;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:70;display:flex;align-items:center;gap:14px;padding:12px 18px 12px 12px;border-radius:999px;background:rgba(5,11,9,.86);border:1px solid var(--line2);backdrop-filter:blur(14px);box-shadow:0 18px 44px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4);max-width:calc(100vw - 40px)}
+.theme-play{flex:none;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.25);cursor:pointer;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#ff3b3b,var(--red-deep));box-shadow:0 8px 26px rgba(255,43,43,.45),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .18s,filter .18s}
+.theme-play:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.theme-play:active{transform:scale(.96)}
+.theme-play svg{width:22px;height:22px}
+.theme-play .icon-pause{display:none}
+.theme-player.playing .icon-play{display:none}
+.theme-player.playing .icon-pause{display:block}
+.theme-meta{min-width:0;line-height:1.25}
+.theme-title{font-family:var(--cond);font-weight:700;font-size:1.08rem;letter-spacing:.08em;text-transform:uppercase;color:#fff;white-space:nowrap}
+.theme-title em{font-style:normal;color:var(--red)}
+.theme-status{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.theme-player.playing .theme-status{color:var(--teal)}
+.theme-eq{display:flex;align-items:flex-end;gap:3px;height:20px;flex:none}
+.theme-eq i{width:4px;border-radius:2px;background:linear-gradient(180deg,#ff6b6b,var(--red-deep));height:22%;transition:height .3s}
+.theme-player.playing .theme-eq i{animation:eqBounce .9s ease-in-out infinite alternate}
+.theme-player.playing .theme-eq i:nth-child(2){animation-delay:.18s}
+.theme-player.playing .theme-eq i:nth-child(3){animation-delay:.36s}
+.theme-player.playing .theme-eq i:nth-child(4){animation-delay:.09s}
+@keyframes eqBounce{from{height:18%}to{height:100%}}
+.theme-vol{display:flex;align-items:center;gap:8px;flex:none;color:var(--muted)}
+.theme-vol svg{width:20px;height:20px;flex:none}
+.theme-vol input[type="range"]{-webkit-appearance:none;appearance:none;width:96px;height:5px;border-radius:999px;background:rgba(159,216,210,.25);cursor:pointer;outline-offset:4px}
+.theme-vol input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;background:#fff;border:2px solid var(--red);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.theme-vol input[type="range"]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff;border:2px solid var(--red);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+@media(max-width:560px){
+  .theme-player{left:12px;gap:10px;padding:10px 14px 10px 10px;max-width:calc(100vw - 24px)}
+  .theme-play{width:46px;height:46px}
+  .theme-meta{flex:1 1 auto;overflow:hidden}
+  .theme-title{font-size:.88rem;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis}
+  .theme-status{font-size:.64rem;overflow:hidden;text-overflow:ellipsis}
+  .theme-eq{display:none}
+  .theme-vol svg{display:none}
+  .theme-vol input[type="range"]{width:54px}
+}
+@media(prefers-reduced-motion:reduce){.theme-player.playing .theme-eq i{animation:none;height:55%}}
+
 @media(max-width:1080px){
   .teacher-grid,.how-grid{grid-template-columns:1fr;gap:48px}
   .controls-panel{position:static}
@@ -627,6 +665,24 @@ footer{border-top:1px solid var(--line);padding-block:54px 64px;background:#0305
   </div>
 </footer>
 
+<!-- ACCD theme song player -->
+<div class="theme-player" id="themePlayer">
+  <button class="theme-play" id="themeBtn" type="button" aria-pressed="false" aria-label="Play the ACCD theme song, Counting Footsteps">
+    <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.04 1.04 0 0 0 8 5.14z"/></svg>
+    <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4.4" height="16" rx="1.2"/><rect x="13.6" y="4" width="4.4" height="16" rx="1.2"/></svg>
+  </button>
+  <div class="theme-meta">
+    <div class="theme-title"><em>ACCD</em> Theme · “Counting Footsteps”</div>
+    <div class="theme-status" id="themeStatus" aria-live="polite">Tap anywhere to play</div>
+  </div>
+  <span class="theme-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <label class="theme-vol">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+    <span class="sr-only">Theme song volume</span>
+    <input type="range" id="themeVol" min="0" max="100" value="85" aria-label="Theme song volume" />
+  </label>
+</div>
+
 <script>
 (function () {
   "use strict";
@@ -769,6 +825,151 @@ footer{border-top:1px solid var(--line);padding-block:54px 64px;background:#0305
   window.addEventListener("blur", function () {
     Object.keys(keyEls).forEach(function (k) { keyEls[k].classList.remove("pressed"); });
   });
+
+  /* ---- ACCD theme song: "Counting Footsteps" ----
+     The game's own menu theme, recreated note-for-note from ACCD:
+     detuned felt piano, low strings, sub pulse and music-box bell
+     over Am — F — Dm — E at 72bpm, synthesized live with WebAudio.
+     Browsers block autoplay, so it starts on the first tap/keypress
+     anywhere on the page; the player pill can pause it any time. */
+  var themePlayer = document.getElementById("themePlayer");
+  var themeBtn = document.getElementById("themeBtn");
+  var themeStatus = document.getElementById("themeStatus");
+  var themeVol = document.getElementById("themeVol");
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (themePlayer && themeBtn && AC) {
+    var actx = null, masterGain = null, musicGain = null;
+    var playing = false, userPaused = false, schedTimer = null;
+    var step = 0, nextNoteTime = 0;
+    var STEP_DUR = 60 / 72 / 2; /* eighth notes at 72bpm, as in the game */
+    var CHORDS = [[110,220,261.63,329.63],[87.31,174.61,220,261.63],
+                  [73.42,146.83,174.61,220],[82.41,164.81,207.65,246.94]];
+    var MELODY = [440,0,523.25,493.88,440,0,392,0,
+                  349.23,0,440,523.25,659.25,0,523.25,440,
+                  587.33,0,523.25,440,349.23,0,293.66,0,
+                  329.63,0,415.30,493.88,659.25,622.25,493.88,0];
+
+    function clampPan(p) { return Math.max(-1, Math.min(1, p)); }
+    function tone(t, type, freq, dur, peak, pan, cutoff, detune) {
+      var o = actx.createOscillator(), g = actx.createGain(), fl = actx.createBiquadFilter();
+      o.type = type; o.frequency.setValueAtTime(freq, t); o.detune.value = detune || 0;
+      fl.type = "lowpass"; fl.frequency.value = cutoff || 2600; fl.Q.value = .55;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(peak, .0002), t + .018);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      var out = g;
+      if (pan !== undefined && actx.createStereoPanner) {
+        var pp = actx.createStereoPanner(); pp.pan.value = clampPan(pan);
+        g.connect(pp); out = pp;
+      }
+      o.connect(fl); fl.connect(g); out.connect(musicGain);
+      o.start(t); o.stop(t + dur + .08);
+    }
+    function piano(t, freq, peak, pan) {
+      tone(t, "triangle", freq, 2.9, peak, pan, 2400, -4);
+      tone(t, "sine", freq * 2.004, 1.7, peak * .34, pan, 1800, 5);
+      tone(t, "sine", freq * 3.01, .8, peak * .13, pan, 1500, 0);
+    }
+    function strings(t, freq, dur, peak, pan) {
+      [-7, 0, 7].forEach(function (det) { tone(t, "sawtooth", freq, dur, peak, pan, 760, det); });
+    }
+    function bell(t, freq, peak, pan) {
+      tone(t, "sine", freq, 2.4, peak, pan, 4200, 0);
+      tone(t, "sine", freq * 2.76, 1.1, peak * .28, pan, 3600, 0);
+    }
+    function pulse(t, freq, peak) {
+      tone(t, "sine", freq, .34, peak, 0, 320, 0);
+      tone(t, "triangle", freq * 2, .18, peak * .24, 0, 700, 0);
+    }
+    function scheduleStep(t, s) {
+      var s8 = s % 8, bar = Math.floor(s / 8) % 4;
+      var chord = CHORDS[bar], root = chord[0];
+      if (s8 === 0) { /* strings hold the chord + sub pulse */
+        chord.slice(1).forEach(function (f, i) { strings(t, f, STEP_DUR * 8.4, .052, (i - 1) * .34); });
+        pulse(t, root / 2, .30);
+      }
+      var arp = [1, 2, 3, 2, 1, 2, 3, 2][s8];
+      piano(t, chord[arp] * 2, .105, ((s8 % 4) - 1.5) * .22);
+      var mel = MELODY[s % 32];
+      if (mel) piano(t, mel, .20, Math.sin(s * .7) * .18);
+      if (s8 === 4) bell(t, chord[3] * 4, .045, .28);
+      if (bar === 3 && s8 === 6) bell(t, 1318.5, .055, -.25);
+      if (s8 === 0 && bar === 0) bell(t, 440, .06, 0); /* theme signature */
+    }
+    function scheduler() {
+      if (!playing) return;
+      if (nextNoteTime < actx.currentTime - .25) nextNoteTime = actx.currentTime + .06;
+      while (nextNoteTime < actx.currentTime + .22) {
+        scheduleStep(nextNoteTime, step);
+        step++; nextNoteTime += STEP_DUR;
+      }
+    }
+    function ensureCtx() {
+      if (actx) return;
+      actx = new AC();
+      var comp = actx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.ratio.value = 8;
+      comp.connect(actx.destination);
+      masterGain = actx.createGain();
+      masterGain.gain.value = Number(themeVol.value) / 100;
+      masterGain.connect(comp);
+      var mcomp = actx.createDynamicsCompressor();
+      mcomp.threshold.value = -20; mcomp.ratio.value = 5;
+      mcomp.connect(masterGain);
+      musicGain = actx.createGain();
+      musicGain.gain.value = 0;
+      musicGain.connect(mcomp);
+    }
+    function setUi() {
+      themePlayer.classList.toggle("playing", playing);
+      themeBtn.setAttribute("aria-pressed", String(playing));
+      themeBtn.setAttribute("aria-label", playing
+        ? "Pause the ACCD theme song, Counting Footsteps"
+        : "Play the ACCD theme song, Counting Footsteps");
+      themeStatus.textContent = playing ? "Now playing · on loop"
+        : (actx ? "Paused — tap play" : "Tap anywhere to play");
+    }
+    function playTheme() {
+      ensureCtx();
+      if (actx.state === "suspended") actx.resume();
+      if (playing) return;
+      playing = true; userPaused = false;
+      nextNoteTime = actx.currentTime + .12;
+      musicGain.gain.cancelScheduledValues(actx.currentTime);
+      musicGain.gain.setTargetAtTime(.92, actx.currentTime, .3);
+      scheduler();
+      schedTimer = setInterval(scheduler, 90);
+      setUi();
+    }
+    function pauseTheme() {
+      if (!actx || !playing) return;
+      playing = false; userPaused = true;
+      clearInterval(schedTimer); schedTimer = null;
+      /* fade out cleanly, then freeze the clock so resume picks up in place */
+      musicGain.gain.cancelScheduledValues(actx.currentTime);
+      musicGain.gain.setTargetAtTime(0, actx.currentTime, .12);
+      setTimeout(function () { if (!playing && actx.state === "running") actx.suspend(); }, 450);
+      setUi();
+    }
+    themeBtn.addEventListener("click", function () {
+      if (playing) pauseTheme(); else playTheme();
+    });
+    themeVol.addEventListener("input", function () {
+      if (masterGain) masterGain.gain.setTargetAtTime(Number(themeVol.value) / 100, actx.currentTime, .03);
+    });
+    /* first interaction anywhere (outside the player itself) starts the theme */
+    function firstTouch(e) {
+      if (themePlayer.contains(e.target)) return;
+      window.removeEventListener("pointerdown", firstTouch);
+      window.removeEventListener("keydown", firstTouch);
+      if (!playing && !userPaused) playTheme();
+    }
+    window.addEventListener("pointerdown", firstTouch);
+    window.addEventListener("keydown", firstTouch);
+    setUi();
+  } else if (themePlayer) {
+    themePlayer.style.display = "none";
+  }
 
   /* Force ACCD.html to actually download.
      The download attribute is ignored cross-origin and GitHub Pages serves

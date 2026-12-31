@@ -853,8 +853,23 @@
   [dir="rtl"] #achToast{right:auto;left:calc(16px + var(--sal,0px));transform:translateX(-120%)}
   [dir="rtl"] #achToast.show{animation:achIn .55s cubic-bezier(.16,1.25,.3,1) forwards}
 
-  /* native game-app feel: no cursor while playing (Esc / pause brings it back) */
-  body.in-game,body.in-game *{cursor:none!important}
+  /* The cursor is hidden ONLY while pointer lock is actually active.
+     Menus, lobby, loading, pause, death and spectate always show it —
+     never hide it just because gameplay started (the browser may have
+     refused the lock, and then the player is blind). */
+  body.pointer-locked,body.pointer-locked *{cursor:none!important}
+  #clickCapture{position:fixed;left:50%;bottom:calc(16vh + var(--sab,0px));
+    transform:translateX(-50%);z-index:6;min-height:52px;padding:0 26px;
+    border-radius:999px;background:rgba(5,8,10,.85);
+    border:1.5px solid rgba(255,209,102,.75);color:#ffe9b0;
+    font-size:14px;font-weight:900;letter-spacing:1.6px;cursor:pointer;
+    box-shadow:0 14px 40px rgba(0,0,0,.7);backdrop-filter:blur(6px);
+    animation:capturePulse 1.6s ease-in-out infinite}
+  #clickCapture:hover{background:rgba(92,13,26,.9);border-color:#ffd166}
+  @keyframes capturePulse{0%,100%{transform:translateX(-50%) scale(1)}
+    50%{transform:translateX(-50%) scale(1.045)}}
+  @media (prefers-reduced-motion:reduce){#clickCapture{animation:none}}
+  [dir="rtl"] #clickCapture{letter-spacing:0}
   #playSoloBig{background:linear-gradient(180deg,#1d7a4a,#0d4a2a)}
   .hudBtn{width:auto;min-width:48px;padding:0 9px}
   /* Arabic: letter-spacing disconnects joined letters — never track Arabic */
@@ -995,6 +1010,7 @@
   <div id="roomTag" class="hidden"></div>
 </div>
 
+<button id="clickCapture" class="hidden" type="button" data-i18n="clickCapture">CLICK TO CAPTURE MOUSE</button>
 <div id="hideOverlay" class="hidden"><div id="hideLabel"></div></div>
 <div id="touch" class="hidden">
   <div id="joy"><div id="joyKnob"></div></div>
@@ -1326,6 +1342,8 @@
   <h2 data-i18n="paused">PAUSED</h2><p data-i18n="stillListening">He is still listening.</p>
   <div class="volrow" style="margin:16px 0"><span data-i18n="volume">Volume</span><input type="range" id="vol2" aria-label="Pause volume" min="0" max="100" value="85"></div>
   <button class="play" id="resumeBtn" data-i18n="keepGoing">KEEP GOING</button>
+  <h2 data-i18n="tabSettings" style="font-size:15px;margin:20px 0 4px">SETTINGS</h2>
+  <div class="volrow" style="margin:8px 0"><span data-i18n="look">Look</span><input type="range" id="pauseSens" aria-label="Look sensitivity" min="40" max="180" value="100"></div>
   <button class="mp" id="pauseJournalBtn" data-i18n="openNotebook">Open notebook</button>
   <button class="mp" id="fsBtnPause" data-i18n="fullscreenPlain">Fullscreen</button>
   <button class="mp" id="quitBtn" data-i18n="leaveLobby">Leave to lobby</button>
@@ -1444,7 +1462,7 @@ const $=id=>document.getElementById(id);
 /* ACCD version. Bump VERSION on EVERY build and publish, next to ACCD.html
    on GitHub Pages, a version.json like {"version":"1.2.0"} with the same
    string — installed copies compare it on launch and self-update. */
-const VERSION="1.3.0";
+const VERSION="1.3.1";
 (function autoUpdate(){
   try{
     if(!navigator.onLine)return;
@@ -1732,6 +1750,9 @@ Object.assign(I18N.es,{"supportNew":"＋ NUEVO TICKET","supportBack":"TODAS LAS 
 Object.assign(I18N.en,{ashRipped:"Mrs. Ash ripped your hiding place open!",nameSave:"SAVE NAME",nameSaved:"Name saved: {name}",yourName:"PLAYER NAME"});
 Object.assign(I18N.ar,{ashRipped:"السيدة آش فتحت مكان اختبائك بالقوة!",nameSave:"حفظ الاسم",nameSaved:"انحفظ الاسم: {name}",yourName:"اسم اللاعب"});
 Object.assign(I18N.es,{ashRipped:"¡La Sra. Ash abrió tu escondite a la fuerza!",nameSave:"GUARDAR NOMBRE",nameSaved:"Nombre guardado: {name}",yourName:"NOMBRE DEL JUGADOR"});
+Object.assign(I18N.en,{clickCapture:"CLICK TO CAPTURE MOUSE"});
+Object.assign(I18N.ar,{clickCapture:"اضغط عشان تمسك الماوس"});
+Object.assign(I18N.es,{clickCapture:"HAZ CLIC PARA CAPTURAR EL RATÓN"});
 function applyLanguage(lang){
   if(!I18N[lang])lang="en";
   SETTINGS.lang=lang;
@@ -3901,24 +3922,46 @@ addEventListener("keydown",e=>{
     if(/^Digit[1-8]$/.test(e.code))selectTool(Number(e.code.slice(5))-1);
     if(e.code==="KeyC")G.player.crouch=!G.player.crouch;
     if(e.code==="KeyJ")openJournal();
-    if(e.code==="KeyP")pauseGame();
-  }else if(G.mode==="note"&&(e.code==="KeyE"||e.code==="Space"||e.code==="Enter"))closeNote();
+    if(e.code==="KeyP"||e.code==="Escape")pauseGame();
+  }else if(G.mode==="paused"&&(e.code==="Escape"||e.code==="KeyP"))resumeGame();
+  else if(G.mode==="note"&&(e.code==="KeyE"||e.code==="Space"||e.code==="Enter"))closeNote();
   else if(G.mode==="journal"&&(e.code==="KeyJ"||e.code==="Escape"||e.code==="Enter"))closeJournal();
   else if((G.mode==="intro"||G.mode==="ending")&&(e.code==="Space"||e.code==="Escape"))skipCinematic();
   if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();});
 addEventListener("keyup",e=>{keys[e.code]=false;if(e.code==="KeyE")interactHeld=false;});
-function lockPointer(){if(isTouchUI()||document.pointerLockElement===canvas)return;
-  try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+/* Pointer lock flow: the cursor stays visible in every menu, the lobby
+   and loading. Lock is requested only once gameplay has actually begun
+   AND the player clicks the game view (or the capture prompt) — a real
+   user gesture, so the browser accepts it. If a request is refused
+   (e.g. Chrome's short cooldown after Esc), the prompt stays up and the
+   cursor stays visible; nothing ever hides it without an active lock. */
+function pointerLocked(){return document.pointerLockElement===canvas;}
+function updatePointerUI(){
+  const locked=pointerLocked();
+  document.body.classList.toggle("pointer-locked",locked);
+  const el=$("clickCapture");
+  if(el)el.classList.toggle("hidden",
+    !(G.mode==="playing"&&!locked&&!isTouchUI()));}
+function releasePointer(){
+  if(pointerLocked()){G.suppressPause=true;document.exitPointerLock();}
+  updatePointerUI();}
+function lockPointer(){
+  if(isTouchUI()||G.mode!=="playing"||pointerLocked()){updatePointerUI();return;}
+  try{const r=canvas.requestPointerLock();
+    if(r&&r.catch)r.catch(()=>updatePointerUI());}
+  catch(e){updatePointerUI();}}
 canvas.addEventListener("click",()=>{AU.init();
   if(G.mode==="playing")lockPointer();});
+$("clickCapture").addEventListener("click",()=>{AU.init();lockPointer();});
 let pointerLockWarmupUntil=0;
 document.addEventListener("pointerlockchange",()=>{
-  if(document.pointerLockElement===canvas){
+  if(pointerLocked()){
     // Browsers can report one enormous delta when pointer lock is acquired.
     // Ignore mouse-look briefly so re-entering the game never snaps the camera.
     pointerLockWarmupUntil=performance.now()+280;
   }else if(G.mode==="playing"&&!isTouchUI()&&!G.suppressPause)pauseGame();
-  G.suppressPause=false;});
+  G.suppressPause=false;updatePointerUI();});
+document.addEventListener("pointerlockerror",updatePointerUI);
 addEventListener("mousemove",e=>{
   // Gameplay look is driven only by the player's own pointer-lock mouse.
   // Deltas feed a target; the camera eases toward it every frame
@@ -3942,7 +3985,8 @@ addEventListener("mousemove",e=>{
 let lookTouch=null,joyTouch=null;
 function syncTouchControls(){if(typeof updateMicBadge==="function")updateMicBadge();
   document.body.classList.toggle("in-game",
-    !isTouchUI()&&["playing","intro","ending","dying","spectate"].includes(G.mode));
+    !["title","lobby","preview"].includes(G.mode));
+  updatePointerUI();
   document.body.classList.toggle("touch-ui",isTouchUI());
   $("touch").classList.toggle("hidden",!(isTouchUI()&&G.mode==="playing"));
   updateRotateHint();}
@@ -5163,7 +5207,7 @@ function updateDeath(dt){
   drawBlood(smooth(k));
   if(d.t>=d.dur)showDeathChoices();}
 function showDeathChoices(){
-  G.mode="dead";syncTouchControls();
+  G.mode="dead";releasePointer();syncTouchControls();
   drawBlood(1);
   const el=$("youDied");
   el.innerHTML=SETTINGS.lang==="ar"
@@ -5187,7 +5231,7 @@ function startSpectate(){
   const targets=spectateTargets();
   if(!targets.length)return;
   $("deathScreen").classList.add("hidden");
-  G.mode="spectate";
+  G.mode="spectate";releasePointer();syncTouchControls();
   G.spectate={i:0,camX:G.player?G.player.x:targets[0].x,
     camY:2.1,camZ:G.player?G.player.z:targets[0].z};
   $("spectateBar").classList.remove("hidden");
@@ -7566,7 +7610,11 @@ $("musicBtn").addEventListener("click",()=>{AU.init();AU.click();
   AU.setMusicOn(!AU.musicOn);
   if(AU.musicOn)toast(t("themeOn"),2600);});
 $("sens").addEventListener("input",e=>{SETTINGS.sensitivity=e.target.value/100;
-  SAVE.sensitivity=SETTINGS.sensitivity;persistSave(true);});
+  SAVE.sensitivity=SETTINGS.sensitivity;persistSave(true);
+  const ps=$("pauseSens");if(ps)ps.value=e.target.value;});
+$("pauseSens").addEventListener("input",e=>{SETTINGS.sensitivity=e.target.value/100;
+  SAVE.sensitivity=SETTINGS.sensitivity;persistSave(true);
+  $("sens").value=e.target.value;});
 $("smoothLook").addEventListener("input",e=>{SETTINGS.smoothing=e.target.value/100;
   SAVE.smoothing=SETTINGS.smoothing;persistSave(true);});
 function showInfo(title,html){$("infoTitle").textContent=title;$("infoBody").innerHTML=html;
@@ -7655,7 +7703,7 @@ function cineCard(idx){
   for(let i=0;i<dots.length;i++)
     dots[i].className=i<idx?"done":i===idx?"on":"";}
 function startIntro(){
-  G.mode="intro";G.ready=false;resetTouchInput();syncTouchControls();
+  G.mode="intro";G.ready=false;releasePointer();resetTouchInput();syncTouchControls();
   $("hud").classList.add("hidden");$("touch").classList.add("hidden");
   $("cinematic").classList.remove("hidden");
   $("cineLabel").textContent=t("cineTime");
@@ -8069,7 +8117,7 @@ function showBan(remainingMs,expiresAt,reason){
   banUntil=expiresAt?Date.parse(expiresAt):NaN;
   if(!Number.isFinite(banUntil)||banUntil<=Date.now())
     banUntil=Date.now()+(Number(remainingMs)||0);
-  document.body.classList.add("banned");
+  releasePointer();document.body.classList.add("banned");
   $("banScreen").classList.remove("hidden");
   const tick=()=>{
     const ms=Math.max(0,banUntil-Date.now());
@@ -8290,6 +8338,7 @@ let loadingActive=false;
 function showLoading(steps,done){
   if(loadingActive){done();return;}
   loadingActive=true;
+  releasePointer(); /* loading always shows the cursor */
   const screen=$("loadingScreen"),fill=$("loadFill"),
     pct=$("loadPct"),status=$("loadStatus");
   screen.classList.remove("hidden");
@@ -8341,7 +8390,10 @@ function beginPlay(showCard){
   syncTouchControls();
   if(showCard)showChapter(G.stage);
   toast(t("walkSoft"),4200);updateInventoryUI();
-  AU.sting();lockPointer();updatePlayersHud();saveCheckpoint();}
+  /* No auto pointer-lock here: beginPlay runs after loading/intro, not
+     from a click, so the browser would refuse it. The capture prompt
+     shows and the player's click on the game view locks the mouse. */
+  AU.sting();updatePointerUI();updatePlayersHud();saveCheckpoint();}
 function startGame(opts){
   opts=opts||{};
   showLoading([
@@ -8378,16 +8430,20 @@ function startGameNow(opts){
   else startIntro();
   updatePlayersHud();}
 function pauseGame(){if(G.mode!=="playing")return;G.mode="paused";VOICE.stop();
+  releasePointer(); /* Esc/P/pause button: cursor back, menu clickable */
   resetTouchInput();syncTouchControls();
+  const ps=$("pauseSens");if(ps)ps.value=Math.round(SETTINGS.sensitivity*100);
   $("pause").classList.remove("hidden");AU.tickChase(0);}
+function resumeGame(){if(G.mode!=="paused")return;AU.click();
+  $("pause").classList.add("hidden");
+  G.mode="playing";syncTouchControls();lockPointer();}
 function startSolo(){tryImmersive();AU.init();AU.click();leaveNet();G.isHost=true;G.roomCode="";
   LOBBY.inRoom=false;$("roomTag").classList.add("hidden");startGame();}
 $("playSolo").addEventListener("click",startSolo);
 $("playSoloBig").addEventListener("click",startSolo);
 $("continueBtn").addEventListener("click",()=>{tryImmersive();AU.click();leaveNet();G.isHost=true;G.roomCode="";
   $("roomTag").classList.add("hidden");startGame({continue:true,intro:false});});
-$("resumeBtn").addEventListener("click",()=>{AU.click();$("pause").classList.add("hidden");
-  G.mode="playing";syncTouchControls();lockPointer();});
+$("resumeBtn").addEventListener("click",resumeGame);
 $("quitBtn").addEventListener("click",toLobby);
 $("lobbyBtn").addEventListener("click",toLobby);
 $("againBtn").addEventListener("click",()=>{AU.click();
@@ -8397,7 +8453,7 @@ $("againBtn").addEventListener("click",()=>{AU.click();
     resetTouchInput();syncTouchControls();lockPointer();
     toast(t("slippedBack"),4200);return;}
   startGame({intro:false});netBroadcast({t:"restart"});});
-function toLobby(){AU.click();VOICE.stop();stopSpectateUI();leaveNet();G.mode="lobby";G.monster=null;G.monsters=[];G.decoys=[];G.flares=[];G.remotes={};G.cine=null;
+function toLobby(){AU.click();VOICE.stop();releasePointer();stopSpectateUI();leaveNet();G.mode="lobby";G.monster=null;G.monsters=[];G.decoys=[];G.flares=[];G.remotes={};G.cine=null;
   $("pause").classList.add("hidden");$("endScreen").classList.add("hidden");
   $("journalOverlay").classList.add("hidden");$("cinematic").classList.add("hidden");
   $("hud").classList.add("hidden");resetTouchInput();syncTouchControls();

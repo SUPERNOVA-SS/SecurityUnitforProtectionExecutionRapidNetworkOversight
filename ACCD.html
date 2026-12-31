@@ -843,9 +843,23 @@
   #achToast.hide{animation:achOut .45s ease-in forwards}
   @keyframes achIn{to{transform:none;opacity:1}}
   @keyframes achOut{to{transform:translateX(120%);opacity:0}}
-  #achToast .achIcon{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
-    background:radial-gradient(circle at 35% 30%,#ffe9b0,#d98c1a 65%,#7a4a08);
-    box-shadow:0 0 22px rgba(255,209,102,.55);animation:achPop .6s cubic-bezier(.16,1.6,.3,1)}
+  #achToast .achIcon{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;
+    filter:drop-shadow(0 0 16px rgba(255,209,102,.55));
+    animation:achPop .6s cubic-bezier(.16,1.6,.3,1)}
+  #achToast .achIcon svg{width:100%;height:100%;display:block}
+  /* achievement medals: unique artwork per achievement; locked ones
+     sit grayscale under a lock badge until earned */
+  .achRow{align-items:center}
+  .achMedal{position:relative;flex:none;width:56px;height:56px}
+  .achMedal>svg{width:100%;height:100%;display:block;
+    filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}
+  .achRow.done .achMedal>svg{filter:drop-shadow(0 0 12px rgba(255,209,102,.45))}
+  .achMedal.locked>svg{filter:grayscale(1) brightness(.72) contrast(.92)}
+  .achLock{position:absolute;right:-3px;bottom:-3px;width:21px;height:21px;
+    border-radius:50%;background:#14161a;border:1px solid rgba(255,255,255,.4);
+    display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.6)}
+  .achLock svg{width:12px;height:12px;display:block}
+  [dir="rtl"] .achLock{right:auto;left:-3px}
   @keyframes achPop{0%{transform:scale(.3) rotate(-24deg)}100%{transform:scale(1) rotate(0)}}
   #achToast .achKicker{color:#ffd166;font-size:9.5px;font-weight:900;letter-spacing:3px}
   #achToast .achName{color:#fff;font-family:Georgia,serif;font-size:19px;font-weight:700;margin:2px 0}
@@ -973,6 +987,238 @@
   #micOffBadge.show{display:flex}
   [dir="rtl"] #micOffBadge{left:auto;right:calc(10px + var(--sar));letter-spacing:0}
   @media (max-width:700px){body.touch-ui #inventory{grid-template-columns:repeat(8,40px);gap:3px}}
+
+  /* ---------- MOBILE POLISH v1.4.1: phones, portrait + landscape ----------
+     No zoom-to-fit on phones (it shrank tap targets to ~22px): full-size
+     controls, the active tab pane scrolls, brand links stay reachable,
+     HUD stacks clear of both thumbs, safe areas respected throughout. */
+  @media (pointer:coarse){
+    select,#supportText{font-size:16px} /* stops iOS focus-zoom */
+    #supportBtn{min-height:48px}
+    #btnFlash{order:1}#btnToolNext{order:2}#btnCrouch{order:3}
+    #btnTool{order:4}#btnSprint{order:5}#btnInteract{order:6}
+    #joy:after{content:"";position:absolute;inset:-16px;border-radius:50%}
+  }
+  @media (max-width:960px),(max-height:560px){
+    #lobby{padding-top:calc(56px + var(--sat));
+      padding-bottom:calc(10px + var(--sab))}
+    .menuShell{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);
+      gap:8px;height:100%}
+    .brandPane{padding:0 2px;align-self:start}
+    .brandPane .eyebrow,#profileLine{display:none}
+    .brandIconRow{gap:11px;justify-content:flex-start}
+    .brandIconRow .gameIcon{width:44px;height:44px}
+    .brandPane h1{font-size:34px;margin:0}
+    .devCredit{margin-top:2px;font-size:11.5px;letter-spacing:1.2px}
+    .brandPane .menuLinks{display:flex;flex-wrap:wrap;gap:7px;
+      margin-top:9px;max-width:none}
+    .brandPane .ghostBtn{min-height:42px;padding:0 12px;font-size:10.5px;
+      letter-spacing:1.2px;flex:1 1 auto;justify-content:center}
+    .brandPane a.ghostBtn[href$=".ico"],#fsBtnLobby{display:none}
+    .panel{width:100%;height:100%;min-height:0;margin:0;padding:14px 14px 12px}
+    .panelHead{padding-bottom:9px;margin-bottom:8px}
+    .panelHead h2{font-size:21px;letter-spacing:2.4px;white-space:nowrap}
+    .panelHead span{font-size:9px;letter-spacing:2px;white-space:nowrap}
+    #menuTabs{margin:8px 0 6px}
+    #menuTabs button{min-height:48px;font-size:12px}
+    .tabPane.on{display:block;flex:1;min-height:0;overflow-y:auto;
+      overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;padding:2px 2px 16px;
+      scrollbar-width:thin;scrollbar-color:#8f1224 #07090c}
+    .tabPane.on::-webkit-scrollbar{width:7px}
+    .tabPane.on::-webkit-scrollbar-thumb{background:#8f1224;border-radius:999px}
+    #panelFooter{flex:none;padding-top:8px}
+    #tipsBar{margin-top:6px;padding:8px 11px;font-size:12.5px}
+    #saveNote{font-size:11px;margin-top:6px}
+    #publicRooms{max-height:none;overflow:visible}
+    .panel label.lbl{margin:13px 0 6px}
+    .panel input[type=text]{min-height:50px}
+    .panel .seg{min-height:48px;font-size:11px}
+    .panel .toggle{min-height:52px}
+    .panel .volrow{min-height:50px}
+    .panel .mp{min-height:52px}
+    .panel .play{min-height:56px}
+    .backBtn{min-height:48px;padding:0 16px}
+    .flowHead{margin-top:8px}.flowHead h3{font-size:21px}
+    #createCodeIn{min-height:58px;font-size:24px;letter-spacing:8px}
+    .filterRow .chip,.filterRow select,.sortRow select{min-height:48px}
+    #clearSearch{width:50px;min-height:50px}
+    .roomCard .joinBtn{min-height:48px}
+    .playerRow{min-height:48px}
+    #copyCodeBtn{min-height:48px}
+    .arrowBtn{width:52px;height:52px}
+    .sw{width:46px;height:46px}
+    .smallBtn{min-height:44px}
+    .joinrow button{min-height:50px}
+    #titleScreen{padding-top:calc(58px + var(--sat))}
+    .overlay{padding:calc(12px + var(--sat)) calc(12px + var(--sar))
+      calc(12px + var(--sab)) calc(12px + var(--sal))}
+    .card,.journalCard{width:100%;
+      max-height:calc(100dvh - 24px - var(--sat) - var(--sab));
+      overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+    #infoBody{max-height:calc(100dvh - 236px);overflow-y:auto;
+      touch-action:pan-y;overscroll-behavior:contain;padding-inline-end:4px}
+    .achMedal{width:50px;height:50px}
+    #supportPanel{align-items:flex-end;
+      padding:calc(12px + var(--sat)) calc(12px + var(--sar))
+      calc(12px + var(--sab)) calc(12px + var(--sal))}
+    .supportCard{width:100%;padding:18px 16px;overflow-y:auto;touch-action:pan-y;
+      max-height:calc(100dvh - 24px - var(--sat) - var(--sab))}
+    #supportMsgs{max-height:30dvh}
+    #supportList{max-height:38dvh}
+    .supportConv{min-height:52px}
+    #previewCard{max-height:calc(100dvh - 24px - var(--sat) - var(--sab))}
+    body:not(.in-game) #fpsMeter{display:none} /* menus fill the phone */
+  }
+  @media (max-width:700px){
+    .settingsGrid{grid-template-columns:1fr}
+    .skinWrap{grid-template-columns:118px 1fr;gap:12px}
+    #skinPreview{height:162px}.previewBox{min-height:162px}
+    #skinName{font-size:19px}
+    #bigChoice{gap:11px;margin-top:10px}
+    .bigBtn{min-height:78px}
+    .bigBtn b{font-size:25px;letter-spacing:4px}
+    .bigBtn span{font-size:12px}
+  }
+  /* short landscape phones: one compact brand row, panel gets the rest */
+  @media (max-height:560px){
+    #lobby{padding-top:calc(8px + var(--sat))}
+    .brandPane{display:flex;align-items:center;gap:14px;
+      padding-inline-start:130px}
+    .brandIconRow{flex:none}
+    .brandIconRow .gameIcon{width:38px;height:38px}
+    .brandPane h1{font-size:28px}
+    .devCredit{display:none}
+    .brandPane .menuLinks{flex:1;margin-top:0;justify-content:flex-end}
+    .brandPane .ghostBtn{flex:0 1 auto;min-height:40px}
+    .panel{padding:10px 14px}
+    .panelHead{padding-bottom:6px;margin-bottom:4px}
+    .panelHead h2{font-size:18px}
+    #menuTabs{margin:4px 0}
+    #menuTabs button{min-height:44px}
+    #tipsBar,#saveNote{display:none}
+    #panelFooter{padding-top:2px}
+    #mpStatus{margin-top:4px}
+    #bigChoice{gap:9px;margin-top:8px}
+    .bigBtn{min-height:60px}
+    .bigBtn b{font-size:22px}
+    .bigBtn span{font-size:11.5px;margin-top:3px}
+    #skinPreview{height:118px}.previewBox{min-height:118px}
+    #titleScreen{padding-top:calc(10px + var(--sat))}
+    .titleBlock{margin-top:0}
+    #titleIcon{width:52px;height:52px;margin:4px auto 0}
+    .titleSub{font-size:15px;margin-top:6px}
+    #titleDev{margin-top:6px;font-size:11.5px}
+    .titleBottom{gap:8px}
+    #enterBtn{min-height:52px}
+    #loadScene{width:min(330px,60vh)}
+    #loadText{font-size:clamp(19px,4.4vh,30px)}
+    #loadBarWrap{margin-top:10px}
+    #loadingScreen .planet.p3{display:none}
+    #subtitle{bottom:calc(7vh + 52px);font-size:16px}
+    #cineCard{bottom:calc(13vh + 44px + var(--sab))}
+    #cineCard .ccName{font-size:clamp(28px,7vh,44px)}
+  }
+  /* ---------- HUD + touch controls: portrait phones ---------- */
+  @media (max-width:700px) and (orientation:portrait){
+    #compassWrap{width:min(300px,64vw);height:30px}
+    #compass{height:30px}
+    #rotateHint{top:calc(var(--sat) + 44px)}
+    #objective{top:calc(var(--sat) + 44px);left:calc(10px + var(--sal));
+      width:min(270px,62vw);padding:9px 11px}
+    body.rotate-hint-on #objective{top:calc(var(--sat) + 112px)}
+    #objText{font-size:14.5px}
+    #players{top:calc(var(--sat) + 44px);right:calc(10px + var(--sar));
+      max-width:32vw;font-size:11.5px;line-height:1.55}
+    body.rotate-hint-on #players{top:calc(var(--sat) + 112px)}
+    .hudBtns{top:calc(var(--sat) + 84px);right:calc(10px + var(--sar));gap:6px}
+    body.rotate-hint-on .hudBtns{top:calc(var(--sat) + 152px)}
+    .hudBtn{min-width:46px;height:46px;padding:0 7px}
+    #sideMission{top:calc(var(--sat) + 152px);left:calc(10px + var(--sal));
+      width:min(270px,62vw);font-size:12px;padding:7px 10px}
+    body.rotate-hint-on #sideMission{top:calc(var(--sat) + 220px)}
+    [dir="rtl"] #objective,[dir="rtl"] #sideMission{left:auto;
+      right:calc(10px + var(--sar))}
+    [dir="rtl"] #players,[dir="rtl"] .hudBtns{right:auto;
+      left:calc(10px + var(--sal))}
+    #dangerPulse{top:calc(var(--sat) + 238px)}
+    body.rotate-hint-on #dangerPulse{top:calc(var(--sat) + 306px)}
+    #toast{top:34%;font-size:18px}
+    #interactHint{top:55%;font-size:14.5px;padding:10px 14px 11px}
+    /* bottom stack: tool belt on the edge, thumbs above it */
+    #inventory{bottom:calc(8px + var(--sab));
+      grid-template-columns:repeat(8,minmax(0,1fr));width:min(392px,96vw);gap:4px}
+    body.touch-ui #inventory{bottom:calc(8px + var(--sab));
+      grid-template-columns:repeat(8,minmax(0,1fr));width:min(392px,96vw);gap:4px}
+    .toolSlot{height:54px}
+    body.touch-ui .toolSlot{height:54px}
+    #toolHint{display:none}
+    body.touch-ui #joy{left:calc(16px + var(--sal));
+      bottom:calc(86px + var(--sab));width:124px;height:124px}
+    body.touch-ui .tbtns{right:calc(14px + var(--sar));
+      bottom:calc(74px + var(--sab));grid-template-columns:64px 64px;gap:11px}
+    body.touch-ui .tbtn{width:64px;height:64px;font-size:11px}
+    body.touch-ui #btnInteract{width:72px;height:72px}
+    body.touch-ui #meters{left:calc(14px + var(--sal));
+      bottom:calc(222px + var(--sab));width:152px}
+    [dir="rtl"] body.touch-ui #meters{left:auto;right:calc(14px + var(--sar))}
+    body.touch-ui #storyLine{bottom:calc(334px + var(--sab));
+      width:92vw;font-size:16px}
+    body.touch-ui #roomTag{right:calc(14px + var(--sar));
+      bottom:calc(296px + var(--sab))}
+    [dir="rtl"] body.touch-ui #roomTag{right:auto;left:calc(14px + var(--sal))}
+    #fpsMeter{left:calc(10px + var(--sal));bottom:calc(66px + var(--sab))}
+    #micOffBadge{bottom:calc(88px + var(--sab))}
+    #achToast{bottom:calc(74px + var(--sab));width:min(340px,calc(100vw - 24px))}
+    #spectateBar{left:calc(10px + var(--sal));transform:none;
+      max-width:calc(100vw - 142px)}
+    [dir="rtl"] #spectateBar{left:auto;right:calc(10px + var(--sar))}
+  }
+  /* ---------- HUD + touch controls: landscape phones ---------- */
+  @media (max-height:560px){
+    #compassWrap{width:min(380px,44vw);height:28px}
+    #compass{height:28px}
+    #objective{top:calc(var(--sat) + 40px);left:calc(12px + var(--sal));
+      width:min(290px,38vw);padding:8px 11px}
+    #objText{font-size:13.5px}
+    #sideMission{top:calc(var(--sat) + 140px);left:calc(12px + var(--sal));
+      width:min(290px,38vw);font-size:11.5px;padding:6px 10px}
+    [dir="rtl"] #objective,[dir="rtl"] #sideMission{left:auto;
+      right:calc(12px + var(--sar))}
+    #players{top:calc(var(--sat) + 40px);right:calc(12px + var(--sar));
+      font-size:11.5px;line-height:1.55}
+    .hudBtns{top:calc(var(--sat) + 80px);right:calc(12px + var(--sar));gap:6px}
+    [dir="rtl"] #players,[dir="rtl"] .hudBtns{right:auto;
+      left:calc(12px + var(--sal))}
+    .hudBtn{min-width:44px;height:44px;padding:0 7px}
+    #dangerPulse{top:calc(var(--sat) + 76px)}
+    #toast{top:24%;font-size:17px}
+    #interactHint{top:52%;font-size:14px;padding:9px 14px 10px}
+    #inventory{bottom:calc(8px + var(--sab));
+      grid-template-columns:repeat(8,44px);gap:4px}
+    body.touch-ui #inventory{bottom:calc(8px + var(--sab));
+      grid-template-columns:repeat(8,44px);gap:4px}
+    .toolSlot{height:50px}
+    body.touch-ui .toolSlot{height:50px}
+    #toolHint{display:none}
+    body.touch-ui #joy{left:calc(16px + var(--sal));
+      bottom:calc(68px + var(--sab));width:106px;height:106px}
+    body.touch-ui .tbtns{right:calc(14px + var(--sar));
+      bottom:calc(68px + var(--sab));grid-template-columns:56px 56px;gap:9px}
+    body.touch-ui .tbtn{width:56px;height:56px;font-size:10.5px}
+    body.touch-ui #btnInteract{width:62px;height:62px}
+    body.touch-ui #meters{left:50%;transform:translateX(-50%);
+      bottom:calc(64px + var(--sab));width:204px}
+    body.touch-ui #storyLine{bottom:calc(172px + var(--sab));
+      width:min(560px,62vw);font-size:15.5px}
+    body.touch-ui #roomTag{right:auto;left:50%;transform:translateX(-50%);
+      top:calc(var(--sat) + 40px);bottom:auto}
+    #fpsMeter{left:calc(10px + var(--sal));top:calc(6px + var(--sat));
+      bottom:auto}
+    #micOffBadge{bottom:calc(68px + var(--sab))}
+    #achToast{bottom:calc(66px + var(--sab));width:min(330px,calc(100vw - 24px))}
+    #spectateBar{max-width:calc(100vw - 190px)}
+  }
 </style>
 </head>
 <body>
@@ -1446,7 +1692,7 @@
   </div>
 </div>
 <div id="achToast" role="status" aria-live="polite">
-  <div class="achIcon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3a2405" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/></svg></div>
+  <div class="achIcon" id="achIconBox" aria-hidden="true"></div>
   <div><div class="achKicker" id="achKicker" data-i18n="achUnlocked">ACHIEVEMENT UNLOCKED</div>
   <div class="achName" id="achName"></div><div class="achDesc" id="achDesc"></div></div>
 </div>
@@ -1462,7 +1708,7 @@ const $=id=>document.getElementById(id);
 /* ACCD version. Bump VERSION on EVERY build and publish, next to ACCD.html
    on GitHub Pages, a version.json like {"version":"1.2.0"} with the same
    string — installed copies compare it on launch and self-update. */
-const VERSION="1.3.3";
+const VERSION="1.4.1";
 (function autoUpdate(){
   try{
     if(!navigator.onLine)return;
@@ -1571,7 +1817,7 @@ en:{studio:"Ashford High · 11:47 PM",kicker:"HE CANNOT SEE YOU",
  ab_lights:"LIGHTS KILLER — he kills your flashlight up close",
  ab_ears:"SUPER HEARING — she hears crouching and breathing",
  ab_runner:"FASTEST RUNNER — do not race him in the open",
- ab_silent:"SILENT STALKER — you will barely hear him coming",
+ ab_silent:"SILENT STALKER + FLASK THROWER — barely audible, and he throws from far: strafe or crouch to dodge",
  ab_breaker:"LOCKER BREAKER — she rips hiding places open",
  skin_varsity:"Varsity",skin_teal:"Teal",skin_navy:"Navy",skin_shadow:"Shadow",skin_forest:"Forest",skin_sunset:"Sunset",
  beat1:"<b>Stay quiet.</b> Sprinting carries through walls. Crouching barely whispers.",beat2:"<b>Restore the school.</b> Batteries, fuse, generator, cooling valve, keycard, crowbar — then run.",beat3:"<b>Use your tools.</b> Decoys, flares, smoke bombs, sticky traps and lockpicks can buy you a corridor. Hide in lockers, under desks, in vents.",beat4:"<b>Survive together.</b> Bring up to four friends into the same nightmare.",toolFlash:"FLASHLIGHT",toolDecoy:"DECOY",toolFlare:"FLARE",toolPick:"LOCKPICK",toolBatt:"BATTERY",toolDrink:"ENERGY DRINK",toolSmoke:"SMOKE BOMB",toolTrap:"STICKY TRAP",soundState:"Sound starts on your first tap. You will hear him before he hears you.",soundOn:"Sound is ON — theme song, rain, footsteps and all five teachers are live. Headphones strongly recommended.",micNote:"Optional. Turn it on and speak — the bar must jump. If the microphone is blocked or unavailable, the game still works — Crowe hears your footsteps, sprinting and doors.",gfxCine:"HIGH",gfxBal:"MEDIUM",gfxFast:"LOW",fpsToggle:"FPS counter",onWord:"ON",offWord:"OFF",saveNote:"No login. No account. Solo is fully offline; co-op needs internet only to connect the room. Your name, character, language, settings, achievements and checkpoint save automatically on this device.",
@@ -1643,7 +1889,7 @@ ar:{studio:"مدرسة آشفورد · ١١:٤٧ مساءً",kicker:"هو لا �
  ab_lights:"قاتل الأنوار — يطفئ كشافك إذا اقترب",
  ab_ears:"سمع خارق — تسمع انحناءك وأنفاسك",
  ab_runner:"أسرع عدّاء — لا تسابقه في الأماكن المفتوحة",
- ab_silent:"مطارد صامت — بالكاد تسمعه وهو يقترب",
+ ab_silent:"مطارد صامت ويرمي قوارير من بعيد — بالكاد تسمعه، وراوغ رمياته بالانحراف أو الانحناء",
  ab_breaker:"كسّارة الدواليب — تفتح أماكن الاختباء بالقوة",
  skin_varsity:"الجامعي",skin_teal:"الفيروزي",skin_navy:"الكحلي",skin_shadow:"الظل",skin_forest:"الغابة",skin_sunset:"الغروب",
  beat1:"<b>ابقَ هادئًا.</b> الركض يصل عبر الجدران. الانحناء بالكاد يُسمع.",beat2:"<b>أعد تشغيل المدرسة.</b> بطاريات، فيوز، مولد، صمام تبريد، بطاقة دخول، عتلة — ثم اهرب.",beat3:"<b>استخدم أدواتك.</b> الخدع والمشاعل وقنابل الدخان والفخاخ اللاصقة وأدوات فتح الأقفال قد تنقذك. اختبئ في الدواليب وتحت الطاولات وداخل الفتحات.",beat4:"<b>انجوا معًا.</b> ادعُ حتى أربعة أصدقاء إلى نفس الكابوس.",toolFlash:"كشاف",toolDecoy:"خدعة صوتية",toolFlare:"مشعل",toolPick:"فتّاحة أقفال",toolBatt:"بطارية",toolDrink:"مشروب طاقة",toolSmoke:"قنبلة دخان",toolTrap:"فخ لاصق",soundState:"يبدأ الصوت مع أول لمسة. ستسمعه قبل أن يسمعك.",soundOn:"الصوت يعمل — الأغنية والمطر والخطوات والمعلمون الخمسة مباشرة. يُنصح بشدة بالسماعات.",micNote:"اختياري. شغّله وتكلّم — يجب أن يقفز الشريط. إذا كان الميكروفون محظورًا أو غير متاح، اللعبة تعمل — كرو يسمع خطواتك وركضك والأبواب.",gfxCine:"عالية",gfxBal:"متوسطة",gfxFast:"منخفضة",fpsToggle:"عداد الإطارات FPS",onWord:"يعمل",offWord:"مغلق",saveNote:"بدون تسجيل دخول وبدون حساب. الفردي يعمل دون إنترنت بالكامل؛ الجماعي يحتاج إنترنت فقط لربط الروم. اسمك وشخصيتك ولغتك وإعداداتك وإنجازاتك ونقطة حفظك تُحفظ تلقائيًا على هذا الجهاز.",
@@ -1715,7 +1961,7 @@ es:{studio:"Ashford High · 23:47",kicker:"NO PUEDE VERTE",
  ab_lights:"ASESINO DE LUCES — apaga tu linterna de cerca",
  ab_ears:"SÚPER OÍDO — oye tu sigilo y tu respiración",
  ab_runner:"EL MÁS RÁPIDO — no corras contra él en abierto",
- ab_silent:"ACECHADOR SILENCIOSO — apenas lo oirás venir",
+ ab_silent:"ACECHADOR SILENCIOSO — apenas se oye y lanza frascos desde lejos: esquiva de lado o agáchate",
  ab_breaker:"ROMPE CASILLEROS — abre los escondites a la fuerza",
  skin_varsity:"Universitario",skin_teal:"Turquesa",skin_navy:"Marino",skin_shadow:"Sombra",skin_forest:"Bosque",skin_sunset:"Atardecer",
  beat1:"<b>Guarda silencio.</b> Correr se oye tras las paredes. Agacharte apenas susurra.",beat2:"<b>Restaura la escuela.</b> Baterías, fusible, generador, válvula, tarjeta, palanca — y corre.",beat3:"<b>Usa tus herramientas.</b> Señuelos, bengalas, humo, trampas y ganzúas pueden salvarte. Escóndete en casilleros, bajo pupitres y en conductos.",beat4:"<b>Sobrevivid juntos.</b> Trae hasta cuatro amigos a la misma pesadilla.",toolFlash:"LINTERNA",toolDecoy:"SEÑUELO",toolFlare:"BENGALA",toolPick:"GANZÚA",toolBatt:"BATERÍA",toolDrink:"BEBIDA ENERGÉTICA",toolSmoke:"BOMBA DE HUMO",toolTrap:"TRAMPA PEGAJOSA",soundState:"El sonido empieza con tu primer toque. Lo oirás antes de que él te oiga.",soundOn:"Sonido ACTIVADO — tema, lluvia, pasos y los cinco profesores en vivo. Auriculares muy recomendados.",micNote:"Opcional. Actívalo y habla — la barra debe saltar. Si el micrófono está bloqueado, el juego funciona — Crowe oye tus pasos, tu carrera y las puertas.",gfxCine:"ALTA",gfxBal:"MEDIA",gfxFast:"BAJA",fpsToggle:"Contador FPS",onWord:"ACTIVADO",offWord:"APAGADO",saveNote:"Sin inicio de sesión. Sin cuenta. Solo funciona sin conexión; el coop necesita internet solo para conectar la sala. Tu nombre, personaje, idioma, ajustes, logros y punto de control se guardan automáticamente en este dispositivo.",
@@ -1780,6 +2026,22 @@ Object.assign(I18N.es,{ashRipped:"¡La Sra. Ash abrió tu escondite a la fuerza!
 Object.assign(I18N.en,{clickCapture:"CLICK TO CAPTURE MOUSE"});
 Object.assign(I18N.ar,{clickCapture:"اضغط عشان تمسك الماوس"});
 Object.assign(I18N.es,{clickCapture:"HAZ CLIC PARA CAPTURAR EL RATÓN"});
+/* v1.4.0 — one fast teacher (Rook), unique ability + animation each */
+Object.assign(I18N.en,{ab_silent:"SILENT STALKER + FLASK THROWER — barely audible, and he throws from far: strafe or crouch to dodge",
+ bellWarn:"BELL IS THROWING — strafe sideways or crouch!",
+ bellHit:"Bell's flask shattered on you — you're slowed! Keep moving!",
+ ashRipWarn:"Mrs. Ash is ripping your hiding place open — GET OUT!",
+ show_bell_line:"Mr. Bell, science wing. Silent, patient — and he throws acid flasks from down the corridor. Hear the glass clink? Strafe or crouch, fast."});
+Object.assign(I18N.ar,{ab_silent:"مطارد صامت ويرمي قوارير من بعيد — بالكاد تسمعه، وراوغ رمياته بالانحراف أو الانحناء",
+ bellWarn:"بيل بيرمي عليك — راوغ يمين أو يسار أو انحنِ!",
+ bellHit:"قارورة بيل انكسرت عليك — صرت بطيء! كمّل تحرّك!",
+ ashRipWarn:"السيدة آش تفتح مكان اختبائك بالقوة — اطلع بسرعة!",
+ show_bell_line:"السيد بيل، جناح العلوم. صامت وصبور — ويرمي قوارير حمض من آخر الممر. سمعت صوت الزجاج؟ راوغ أو انحنِ بسرعة."});
+Object.assign(I18N.es,{ab_silent:"ACECHADOR SILENCIOSO — apenas se oye y lanza frascos desde lejos: esquiva de lado o agáchate",
+ bellWarn:"¡BELL VA A LANZAR — muévete de lado o agáchate!",
+ bellHit:"¡El frasco de Bell se rompió sobre ti — estás frenado! ¡Sigue moviéndote!",
+ ashRipWarn:"¡La Sra. Ash está abriendo tu escondite a la fuerza — SAL!",
+ show_bell_line:"El Sr. Bell, ala de ciencias. Silencioso, paciente — y lanza frascos de ácido desde el pasillo. ¿Oyes el cristal? Esquiva de lado o agáchate, rápido."});
 function applyLanguage(lang){
   if(!I18N[lang])lang="en";
   SETTINGS.lang=lang;
@@ -1834,12 +2096,45 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
        below covers the extra output latency. */
     let c; try{c=new C({latencyHint:"playback"});}catch(e){c=new C();}
     this.ctx=c;
-    const comp=c.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=8;
+    /* gentle limiter: many layered voices, no clipping */
+    const comp=c.createDynamicsCompressor();
+    comp.threshold.value=-13;comp.knee.value=18;comp.ratio.value=10;
+    comp.attack.value=.003;comp.release.value=.24;
     comp.connect(c.destination);
-    this.master=c.createGain(); this.master.gain.value=this.vol; this.master.connect(comp);
+    this.master=c.createGain(); this.master.gain.value=this.vol*.92; this.master.connect(comp);
+    /* clean noise: white + pink blend, normalised (the old buffer
+       summed past ±1 and crackled under every breath/step) */
     const len=c.sampleRate*2, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
-    let last=0; for(let i=0;i<len;i++){const w=Math.random()*2-1; last=(last+.02*w)/1.02; d[i]=w*.55+last*2.2;}
+    let b0=0,b1=0,b2=0,peak=0;
+    for(let i=0;i<len;i++){const w=Math.random()*2-1;
+      b0=.997*b0+w*.029;b1=.985*b1+w*.032;b2=.95*b2+w*.048;
+      d[i]=w*.42+(b0+b1+b2)*1.9;peak=Math.max(peak,Math.abs(d[i]));}
+    const norm=peak>0?.92/peak:1;
+    for(let i=0;i<len;i++)d[i]*=norm;
     this.noiseBuf=buf;
+    /* hall reverb: generated stereo impulse, ~2.3 s decay with a
+       darker tail — corridors and gyms sound like a school, not a box */
+    const irLen=Math.floor(c.sampleRate*2.3),ir=c.createBuffer(2,irLen,c.sampleRate);
+    for(let ch=0;ch<2;ch++){const dd=ir.getChannelData(ch);let lp=0;
+      for(let i=0;i<irLen;i++){const t=i/irLen;
+        const w=(Math.random()*2-1)*Math.pow(1-t,2.6);
+        lp+=.18*(w-lp); // tail darkens as it decays
+        dd[i]=(w*.35+lp*1.5)*(i<c.sampleRate*.012?i/(c.sampleRate*.012):1);}}
+    this.verb=c.createGain();this.verb.gain.value=1;
+    const convolver=c.createConvolver();convolver.buffer=ir;
+    const verbReturn=c.createGain();verbReturn.gain.value=.42;
+    const verbLP=c.createBiquadFilter();verbLP.type="lowpass";verbLP.frequency.value=4200;
+    this.verb.connect(convolver);convolver.connect(verbLP);
+    verbLP.connect(verbReturn);verbReturn.connect(this.master);
+    /* slap echo for big halls: two dark repeats, stereo-ish timing */
+    this.echo=c.createGain();this.echo.gain.value=1;
+    const echoDelay=c.createDelay(.6);echoDelay.delayTime.value=.175;
+    const echoLP=c.createBiquadFilter();echoLP.type="lowpass";echoLP.frequency.value=1900;
+    const echoFb=c.createGain();echoFb.gain.value=.30;
+    const echoReturn=c.createGain();echoReturn.gain.value=.30;
+    this.echo.connect(echoDelay);echoDelay.connect(echoLP);
+    echoLP.connect(echoFb);echoFb.connect(echoDelay);
+    echoLP.connect(echoReturn);echoReturn.connect(this.master);
     this.startAmbient(); this.startChase(); this.startMusic();
     /* Music/chase scheduling runs on its own timer, not requestAnimationFrame,
        so a stalled frame can no longer starve the audio lookahead. */
@@ -1849,7 +2144,7 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
     },25);
     $("soundState").textContent=t("soundOn");
   },
-  setVol(v){this.vol=v; if(this.master)this.master.gain.setTargetAtTime(v,this.ctx.currentTime,.03);
+  setVol(v){this.vol=v; if(this.master)this.master.gain.setTargetAtTime(v*.92,this.ctx.currentTime,.03);
     $("vol").value=v*100; $("vol2").value=v*100;
     if(typeof SAVE!=="undefined"){SAVE.volume=v;persistSave(true);}},
   env(g,when,a,peak,dec){g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(Math.max(peak,.0002),when+a);
@@ -2036,122 +2331,250 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
     [440,523.25,493.88,440,659.25].forEach((f,i)=>setTimeout(()=>this.piano(f,.24),i*230));
     setTimeout(()=>this.whisper(-.35),760); setTimeout(()=>this.thunder(.16),980);
     setTimeout(()=>{if(typeof VOICE!=="undefined")VOICE.speak(t("testVoiceMsg"),"narrator");},1250); },
-  footstep(loud,pan,surface){ const surf=surface||"tile";
-    const freq=surf==="wood"?300:surf==="gym"?520:surf==="carpet"||surf==="grass"?170:surf==="wet"?760:430;
-    this.noise(.11,.04+loud*.30,surf==="carpet"?"lowpass":"bandpass",freq+loud*420,.75,pan);
-    this.tone("sine",surf==="wood"?96:82,44,.11,.04+loud*.22,pan);
-    if(surf==="gym"&&loud>.25)this.tone("sine",rand(1050,1350),rand(800,1000),.07,loud*.035,pan);
-    if(surf==="wet")this.noise(.16,loud*.12,"highpass",1800,.7,pan);
-    if(surf==="grass")this.noise(.14,loud*.10,"bandpass",900,.6,pan);
-    // big open halls throw your step back at you — and at him
-    if((surf==="gym"||surf==="atrium")&&loud>.12){
-      const v=loud*.16,pp=-(pan||0)*.7;
-      setTimeout(()=>this.noise(.16,v,"bandpass",surf==="gym"?640:520,.8,pp),165);
-      setTimeout(()=>this.noise(.2,v*.55,"bandpass",430,.8,-pp),340);} },
-  /* one voice per teacher: crowe deep chest roar, vane breathy whisper,
-     rook barking coach + whistle, bell wheezing reedy cough, ash humming
-     lullaby that curdles into a shrill scream */
-  _panOut(g,pan){const c=this.ctx;let out=g;
+  /* ---- layered voice/footstep synthesis (v1.4.0 redo) ----
+     Every teacher sound is built from stacked layers: sub body,
+     detuned saw stack through a formant filter, breath noise with
+     a slow attack, floor-resonance modes for steps — sent through
+     hall reverb + slap echo, gain-staged under the limiter.
+     No single-oscillator beeps anywhere in the monster set. */
+  att(d,k){return 1/(1+Math.max(d,0)*(k||.16));}, // inverse distance falloff
+  _sendOut(g,pan,verb,echo){const c=this.ctx;let out=g;
     if(pan!==undefined&&c.createStereoPanner){const p=c.createStereoPanner();
       p.pan.value=clamp(pan,-1,1);g.connect(p);out=p;}
-    out.connect(this.master);return out;},
-  _voiceOsc(type,f0,f1,dur,peak,pan,filterF,amRate,delay){ if(!this.ctx)return;
-    const c=this.ctx,now=c.currentTime+(delay||0);
-    const o=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();
-    o.type=type;o.frequency.setValueAtTime(f0,now);
-    if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),now+dur);
-    fl.type="lowpass";fl.frequency.value=filterF||900;
-    g.gain.setValueAtTime(0.0001,now);
-    g.gain.exponentialRampToValueAtTime(Math.max(peak,.0002),now+Math.min(.16,dur*.3));
+    out.connect(this.master);
+    if(verb>0&&this.verb){const s=c.createGain();s.gain.value=verb;g.connect(s);s.connect(this.verb);}
+    if(echo>0&&this.echo){const s=c.createGain();s.gain.value=echo;g.connect(s);s.connect(this.echo);}
+    return out;},
+  _shapeCurve(){if(!this._curve){const curve=new Float32Array(256);
+      for(let i=0;i<256;i++){const x=i/128-1;curve[i]=Math.tanh(2.1*x);}
+      this._curve=curve;}return this._curve;},
+  _layer(o){ if(!this.ctx||!this.voiceGate(44))return;
+    const c=this.ctx,now=c.currentTime+(o.delay||0),dur=o.dur||1;
+    const osc=c.createOscillator();osc.type=o.type||"sawtooth";
+    osc.frequency.setValueAtTime(Math.max(o.f0||80,1),now);
+    if(o.fMid){osc.frequency.exponentialRampToValueAtTime(Math.max(o.fMid,1),now+(o.fMidT||.14));
+      if(o.f1)osc.frequency.exponentialRampToValueAtTime(Math.max(o.f1,1),now+dur);}
+    else if(o.f1&&o.f1!==o.f0)
+      osc.frequency.exponentialRampToValueAtTime(Math.max(o.f1,1),now+dur);
+    if(o.detune)osc.detune.value=o.detune;
+    if(o.vib){const lfo=c.createOscillator(),lg=c.createGain();
+      lfo.frequency.value=o.vib;lg.gain.value=(o.f0||80)*.045;
+      lfo.connect(lg);lg.connect(osc.frequency);
+      lfo.start(now);lfo.stop(now+dur+.05);}
+    let node=osc;
+    if(o.shape){const sh=c.createWaveShaper();sh.curve=this._shapeCurve();
+      node.connect(sh);node=sh;}
+    const fl=c.createBiquadFilter();fl.type="lowpass";
+    fl.frequency.setValueAtTime(o.cutoff||800,now);
+    if(o.cutoffEnd)fl.frequency.exponentialRampToValueAtTime(o.cutoffEnd,now+dur);
+    fl.Q.value=.7;node.connect(fl);node=fl;
+    if(o.formant){const fm=c.createBiquadFilter();fm.type="peaking";
+      fm.frequency.setValueAtTime(o.formant,now);
+      if(o.formantEnd)fm.frequency.exponentialRampToValueAtTime(o.formantEnd,now+dur);
+      fm.Q.value=1.15;fm.gain.value=o.formantGain||7;
+      node.connect(fm);node=fm;}
+    const g=c.createGain(),peak=Math.max(o.peak||.1,.0002);
+    const atk=o.attack!==undefined?o.attack:Math.min(.15,dur*.3);
+    g.gain.setValueAtTime(.0001,now);
+    g.gain.exponentialRampToValueAtTime(peak,now+Math.max(atk,.008));
+    if(o.hold)g.gain.setValueAtTime(peak,now+Math.min(dur*.55,atk+o.hold));
     g.gain.exponentialRampToValueAtTime(.0001,now+dur);
-    if(amRate){const lfo=c.createOscillator(),lg=c.createGain();
-      lfo.frequency.value=amRate;lg.gain.value=peak*.55;
-      lfo.connect(lg);lg.connect(g.gain);lfo.start(now);lfo.stop(now+dur+.05);}
-    o.connect(fl);fl.connect(g);this._panOut(g,pan);o.start(now);o.stop(now+dur+.08);},
-  monsterStep(vol,pan,id){
-    if(id==="vane"){ // soft heel clicks
-      this.noise(.07,vol*.55,"highpass",2400,.8,pan);
-      this.tone("sine",210,140,.09,vol*.35,pan);}
-    else if(id==="rook"){ // heavy trainer + floor squeak
-      this.noise(.2,vol*.9,"lowpass",300,.7,pan);
-      this.tone("sine",62,34,.22,vol,pan);
-      if(Math.random()<.6)this.tone("sine",rand(1150,1450),rand(820,980),.09,vol*.10,pan);}
-    else if(id==="bell"){ // uneven drag-scrape (the limp)
-      this.noise(.34,vol*.5,"bandpass",520,1.6,pan,undefined,240);
-      this.tone("sine",50,30,.2,vol*.55,pan);}
-    else if(id==="ash"){ // shuffling slippers
-      this.noise(.3,vol*.6,"bandpass",760,.8,pan,undefined,420);
-      this.tone("sine",56,34,.2,vol*.6,pan);}
-    else{ // crowe: slow, heavy, floor-shaking
-      this.noise(.26,vol*.95,"lowpass",200,.7,pan);
-      this.tone("sine",46,26,.3,vol*1.05,pan);} },
+    if(o.am){const lfo=c.createOscillator(),lg=c.createGain();
+      lfo.frequency.value=o.am;lg.gain.value=peak*(o.amDepth||.45);
+      lfo.connect(lg);lg.connect(g.gain);
+      lfo.start(now);lfo.stop(now+dur+.05);}
+    node.connect(g);
+    const out=this._sendOut(g,o.pan,o.verb||0,o.echo||0);
+    osc.onended=()=>{this.voiceDone();try{osc.disconnect();out.disconnect();}catch(e){}};
+    osc.start(now);osc.stop(now+dur+.08);},
+  _noiseLayer(o){ if(!this.ctx||!this.voiceGate(44))return;
+    const c=this.ctx,now=c.currentTime+(o.delay||0),dur=o.dur||.5;
+    const s=c.createBufferSource();s.buffer=this.noiseBuf;s.loop=true;
+    s.playbackRate.value=o.rate||rand(.88,1.12);
+    const f=c.createBiquadFilter();f.type=o.type||"bandpass";
+    f.frequency.setValueAtTime(o.freq||600,now);
+    if(o.freqEnd)f.frequency.exponentialRampToValueAtTime(o.freqEnd,now+dur);
+    f.Q.value=o.q||.9;
+    const g=c.createGain(),peak=Math.max(o.peak||.1,.0002);
+    const atk=o.attack!==undefined?o.attack:Math.min(.16,dur*.35);
+    g.gain.setValueAtTime(.0001,now);
+    g.gain.exponentialRampToValueAtTime(peak,now+Math.max(atk,.006));
+    if(o.hold)g.gain.setValueAtTime(peak,now+Math.min(dur*.6,atk+o.hold));
+    g.gain.exponentialRampToValueAtTime(.0001,now+dur);
+    if(o.am){const lfo=c.createOscillator(),lg=c.createGain();
+      lfo.frequency.value=o.am;lg.gain.value=peak*(o.amDepth||.4);
+      lfo.connect(lg);lg.connect(g.gain);
+      lfo.start(now);lfo.stop(now+dur+.05);}
+    s.connect(f);f.connect(g);
+    const out=this._sendOut(g,o.pan,o.verb||0,o.echo||0);
+    s.onended=()=>{this.voiceDone();try{s.disconnect();out.disconnect();}catch(e){}};
+    s.start(now,rand(0,1.5));s.stop(now+dur+.08);},
+  _thump(f0,f1,dur,peak,pan,verb,echo){
+    this._layer({type:"sine",f0,f1,dur,peak,pan,cutoff:320,attack:.006,verb,echo});},
+  _modes(freqs,peak,dur,pan,verb){
+    freqs.forEach((f,i)=>this._layer({type:"sine",f0:f,f1:f*.94,
+      dur:dur*(1-i*.18),peak:peak/(1+i*1.15),pan,cutoff:600,
+      attack:.004,verb:verb||0}));},
+  /* player footsteps: heel + toe transients, body thump, floor modes */
+  footstep(loud,pan,surface){ if(!this.ctx)return;const surf=surface||"tile";
+    const v=.035+loud*.20,hall=(surf==="gym"||surf==="atrium");
+    const verb=hall?.5:surf==="wood"?.3:.2,echo=hall?.42:.1;
+    const heelF=surf==="wood"?340:surf==="gym"?460:surf==="carpet"||surf==="grass"?180
+      :surf==="wet"?820:520;
+    this._noiseLayer({dur:.09,peak:v,type:surf==="carpet"||surf==="grass"?"lowpass":"bandpass",
+      freq:heelF+loud*380,freqEnd:heelF*.6,q:.8,pan,attack:.004,verb,echo});
+    this._noiseLayer({dur:.07,peak:v*.5,type:"bandpass",freq:heelF*1.5,
+      freqEnd:heelF*.8,q:.9,pan,delay:.048,attack:.004,verb:verb*.7,echo:echo*.7});
+    if(surf!=="carpet"&&surf!=="grass"){
+      this._thump(surf==="wood"?92:80,40,.15,v*.85,pan,verb*.6,echo*.5);
+      this._modes(surf==="wood"?[92,147,221]:hall?[68,104,156]:[84,132,196],
+        v*.34,.24,pan,verb);}
+    if(surf==="wet")this._noiseLayer({dur:.2,peak:v*.55,type:"highpass",
+      freq:1900,freqEnd:1100,q:.6,pan,delay:.02,attack:.008,verb});
+    if(surf==="grass")this._noiseLayer({dur:.16,peak:v*.6,type:"bandpass",
+      freq:950,freqEnd:600,q:.6,pan,attack:.01});},
+  _panOut(g,pan){return this._sendOut(g,pan,0,0);},
+  _voiceOsc(type,f0,f1,dur,peak,pan,filterF,amRate,delay){
+    this._layer({type,f0,f1,dur,peak:peak*.8,pan,cutoff:filterF||800,
+      am:amRate||0,delay:delay||0,verb:.3,echo:.12});},
+  /* teacher footsteps: weight you can hear, each with its own gait */
+  monsterStep(vol,pan,id){ if(!this.ctx||vol<=.003)return;
+    const v=clamp(vol,0,1);
+    if(id==="vane"){ // heel clicks, light and precise
+      this._noiseLayer({dur:.05,peak:v*.20,type:"bandpass",freq:2700,freqEnd:1900,
+        q:1.3,pan,attack:.003,verb:.34,echo:.16});
+      this._noiseLayer({dur:.045,peak:v*.13,type:"bandpass",freq:3100,freqEnd:2200,
+        q:1.3,pan,delay:.075,attack:.003,verb:.3,echo:.12});
+      this._modes([214,338],v*.07,.13,pan,.3);}
+    else if(id==="rook"){ // heavy trainer, gym resonance, faint squeak
+      this._noiseLayer({dur:.13,peak:v*.42,type:"lowpass",freq:460,freqEnd:220,
+        q:.7,pan,attack:.005,verb:.46,echo:.3});
+      this._thump(66,35,.24,v*.52,pan,.4,.24);
+      this._modes([66,101,152],v*.22,.3,pan,.46);
+      if(Math.random()<.55)this._noiseLayer({dur:.09,peak:v*.055,type:"bandpass",
+        freq:1520,freqEnd:940,q:6,pan,delay:.03,attack:.012,verb:.4});}
+    else if(id==="bell"){ // dragged foot: long scrape, uneven thump
+      this._noiseLayer({dur:.4,peak:v*.30,type:"bandpass",freq:520,freqEnd:250,
+        q:1.4,pan,attack:.05,verb:.34,echo:.14});
+      this._noiseLayer({dur:.3,peak:v*.12,type:"lowpass",freq:300,freqEnd:160,
+        q:.7,pan,delay:.05,attack:.04,verb:.3});
+      this._thump(50,30,.22,v*.34,pan,.3,.1);
+      this._modes([72,113],v*.13,.22,pan,.32);}
+    else if(id==="ash"){ // shuffling slippers, soft wide sway
+      this._noiseLayer({dur:.32,peak:v*.30,type:"bandpass",freq:740,freqEnd:430,
+        q:.8,pan,attack:.045,verb:.36,echo:.14});
+      this._thump(57,34,.2,v*.34,pan,.32,.1);
+      this._modes([76,118,174],v*.15,.24,pan,.36);}
+    else{ // crowe: slow, floor-shaking, boards complain
+      this._noiseLayer({dur:.18,peak:v*.46,type:"lowpass",freq:260,freqEnd:130,
+        q:.7,pan,attack:.006,verb:.42,echo:.22});
+      this._thump(53,29,.36,v*.58,pan,.42,.2);
+      this._modes([54,86,129],v*.28,.38,pan,.44);
+      this._layer({type:"sawtooth",f0:71,f1:55,dur:.3,peak:v*.045,pan,
+        cutoff:320,attack:.05,delay:.035,verb:.4});} },
+  /* growls: sub + detuned stack + formant + breath, per teacher */
   growl(vol,pan,id){ if(!this.ctx||vol<=0.003)return;
-    if(id==="vane"){ // whispered threat through teeth
-      this.noise(1.15,vol*.5,"bandpass",1250,3.2,pan,undefined,760);
-      this.noise(.9,vol*.32,"bandpass",2100,4,pan,undefined,1300);
-      this._voiceOsc("sine",233,196,1.1,vol*.16,pan,700,17);
-      this._voiceOsc("sine",466,392,1.0,vol*.07,pan,900,23,.06);}
-    else if(id==="rook"){ // barked orders, three short bursts
-      [0,.21,.44].forEach((d,i)=>{
-        this._voiceOsc("sawtooth",118-i*9,74,.19,vol*.5,pan,760,31,d);
-        this._voiceOsc("square",236-i*18,150,.15,vol*.16,pan,1100,0,d);});
-      this.noise(.55,vol*.14,"bandpass",640,1.2,pan);}
-    else if(id==="bell"){ // wheeze-cough, reedy and wet
-      [0,.34].forEach(d=>{
-        this.noise(.3,vol*.42,"bandpass",640,5.5,pan,undefined,980);
-        this._voiceOsc("square",147,110,.32,vol*.20,pan,620,11,d);});
-      this._voiceOsc("sine",880,660,.7,vol*.05,pan,1600,0,.1);}
-    else if(id==="ash"){ // lullaby hum curdling low
-      this._voiceOsc("sine",392,370,1.25,vol*.20,pan,900,5.5);
-      this._voiceOsc("sine",415,392,1.25,vol*.15,pan,900,6.3);
-      this._voiceOsc("sawtooth",131,98,1.2,vol*.30,pan,520,13,.12);
-      this.noise(1.0,vol*.10,"bandpass",480,1.3,pan);}
-    else{ // crowe: sub chest roar
-      [47,71,94,141].forEach((f,i)=>
-        this._voiceOsc("sawtooth",f*rand(.95,1.04),f*.8,1.35,vol*(i? .15:.34),pan,380,8.5));
-      this._voiceOsc("sine",36,28,1.3,vol*.4,pan,160,0);
-      this.noise(1.2,vol*.13,"bandpass",380,1.2,pan);} },
-  breath(vol,pan,id){ if(vol<=0.003)return;
-    if(id==="vane")this.noise(.8,vol*.8,"bandpass",1750,2.4,pan,undefined,1050);
-    else if(id==="rook"){ // panting
-      this.noise(.28,vol,"bandpass",820,1.1,pan,undefined,520);
-      setTimeout(()=>this.noise(.26,vol*.85,"bandpass",760,1.1,pan,undefined,480),330);}
-    else if(id==="bell")this.noise(.95,vol*.9,"bandpass",610,7,pan,undefined,880); // wheeze
-    else if(id==="ash"){ // long sigh with a hum inside
-      this.noise(.9,vol*.75,"bandpass",700,1.4,pan,undefined,380);
-      this._voiceOsc("sine",330,294,.85,vol*.14,pan,800,4.5);}
-    else{ // crowe raspy + rumble
-      this.noise(.7,vol,"bandpass",430,1.1,pan,undefined,260);
-      this._voiceOsc("sine",41,33,.65,vol*.5,pan,150,7);} },
-  scream(vol,pan,id){ if(!this.ctx)return; const c=this.ctx,now=c.currentTime;
-    const V={crowe:{f:392,type:"sawtooth",sub:49,dur:1.9,vib:19},
-      vane:{f:1568,type:"sawtooth",sub:0,dur:1.55,vib:34},
-      rook:{f:784,type:"square",sub:98,dur:1.35,vib:26},
-      bell:{f:740,type:"square",sub:74,dur:1.6,vib:15},
-      ash:{f:1319,type:"sawtooth",sub:131,dur:1.75,vib:29}}[id]||
-      {f:1240,type:"sawtooth",sub:62,dur:1.7,vib:26};
-    const shaper=c.createWaveShaper(); const curve=new Float32Array(256);
-    for(let i=0;i<256;i++){const x=i/128-1;curve[i]=Math.tanh(3.6*x);} shaper.curve=curve;
-    const g=c.createGain(); g.gain.setValueAtTime(0,now);
-    g.gain.linearRampToValueAtTime(vol,now+.05);
-    g.gain.setValueAtTime(vol,now+V.dur*.45);
-    g.gain.exponentialRampToValueAtTime(.0001,now+V.dur);
-    shaper.connect(g); this._panOut(g,pan);
-    [1,1.5,2.02,2.76].forEach((mult,i)=>{const o=c.createOscillator();
-      o.type=V.type;const f=V.f*mult;
-      o.frequency.setValueAtTime(f*.5,now);
-      o.frequency.exponentialRampToValueAtTime(f,now+.13);
-      o.frequency.exponentialRampToValueAtTime(f*.4,now+V.dur*.9);
-      const vib=c.createOscillator(),vg=c.createGain();
-      vib.frequency.value=V.vib;vg.gain.value=f*.055;
-      vib.connect(vg);vg.connect(o.frequency);vib.start(now);vib.stop(now+V.dur);
-      const og=c.createGain();og.gain.value=i? .16/(i*.7):.42;
-      o.connect(og);og.connect(shaper);o.start(now);o.stop(now+V.dur+.05);});
-    if(V.sub)this._voiceOsc("sine",V.sub,V.sub*.62,V.dur,vol*.55,pan,180,9);
+    const v=clamp(vol,0,1);
+    if(id==="vane"){ // whispered threat through teeth, library echo
+      this._noiseLayer({dur:1.25,peak:v*.30,type:"bandpass",freq:1650,freqEnd:880,
+        q:2.1,pan,attack:.22,hold:.4,verb:.62,echo:.3,am:13,amDepth:.35});
+      this._noiseLayer({dur:1.0,peak:v*.16,type:"bandpass",freq:2750,freqEnd:1700,
+        q:2.6,pan,attack:.18,delay:.08,verb:.6,echo:.26});
+      this._layer({type:"sine",f0:226,f1:184,dur:1.15,peak:v*.10,pan,cutoff:720,
+        vib:17,attack:.2,verb:.55,echo:.24});
+      this._layer({type:"sine",f0:452,f1:368,dur:1.0,peak:v*.035,pan,cutoff:980,
+        vib:23,attack:.22,delay:.06,verb:.55});}
+    else if(id==="rook"){ // barked orders: three chest bursts
+      [0,.22,.46].forEach((dl,i)=>{
+        const f=112-i*10;
+        this._layer({type:"sawtooth",f0:f,f1:f*.62,dur:.24,peak:v*.30,pan,
+          cutoff:760,formant:520,formantEnd:380,am:26,amDepth:.3,
+          attack:.018,delay:dl,shape:true,verb:.42,echo:.2});
+        this._layer({type:"sawtooth",f0:f*2.02,f1:f*1.3,dur:.2,peak:v*.09,pan,
+          cutoff:1150,attack:.018,delay:dl,verb:.4});
+        this._thump(60,38,.2,v*.22,pan,.35,.14);});
+      this._noiseLayer({dur:.65,peak:v*.10,type:"bandpass",freq:620,freqEnd:420,
+        q:1.1,pan,attack:.05,verb:.42,echo:.18});}
+    else if(id==="bell"){ // wheeze-cough, reedy and wet, kept quiet
+      [0,.36].forEach(dl=>{
+        this._noiseLayer({dur:.34,peak:v*.24,type:"bandpass",freq:640,freqEnd:980,
+          q:4.6,pan,attack:.06,delay:dl,verb:.5,echo:.2});
+        this._layer({type:"square",f0:138,f1:102,dur:.36,peak:v*.11,pan,
+          cutoff:540,formant:760,am:10,amDepth:.4,attack:.04,delay:dl,
+          shape:true,verb:.48,echo:.18});});
+      this._noiseLayer({dur:.8,peak:v*.10,type:"bandpass",freq:880,freqEnd:620,
+        q:6,pan,attack:.16,delay:.1,verb:.52,echo:.22});
+      this._thump(45,30,.7,v*.14,pan,.4,.12);}
+    else if(id==="ash"){ // lullaby hum that curdles downward
+      this._layer({type:"sine",f0:349,f1:311,dur:1.4,peak:v*.15,pan,cutoff:900,
+        vib:5.5,attack:.24,hold:.5,verb:.58,echo:.26});
+      this._layer({type:"sine",f0:370,f1:330,dur:1.4,peak:v*.10,pan,cutoff:900,
+        vib:6.3,attack:.26,verb:.58,echo:.26});
+      this._layer({type:"sawtooth",f0:117,f1:87,dur:1.35,peak:v*.20,pan,
+        cutoff:480,formant:340,am:11,amDepth:.42,attack:.2,delay:.12,
+        shape:true,verb:.52,echo:.22});
+      this._noiseLayer({dur:1.15,peak:v*.08,type:"bandpass",freq:500,freqEnd:360,
+        q:1.2,pan,attack:.25,verb:.55,echo:.2});}
+    else{ // crowe: deep layered chest roar
+      this._thump(39,27,1.55,v*.42,pan,.5,.24);
+      [47,70.5,94,141].forEach((f,i)=>
+        this._layer({type:"sawtooth",f0:f*rand(.97,1.03),f1:f*.78,dur:1.5,
+          peak:v*(i?.085:.24),pan,cutoff:360,formant:235,formantEnd:175,
+          formantGain:8,am:7.6,amDepth:.48,attack:.16,hold:.45,shape:true,
+          verb:.55,echo:.28}));
+      this._noiseLayer({dur:1.4,peak:v*.11,type:"bandpass",freq:340,freqEnd:220,
+        q:1.1,pan,attack:.18,verb:.55,echo:.24});} },
+  /* breathing: slow-attack air, formant sweep, body underneath */
+  breath(vol,pan,id){ if(!this.ctx||vol<=0.003)return;
+    const v=clamp(vol,0,1);
+    if(id==="vane"){ // long inhale through teeth
+      this._noiseLayer({dur:.95,peak:v*.34,type:"bandpass",freq:1850,freqEnd:1150,
+        q:2.2,pan,attack:.34,hold:.2,verb:.55,echo:.22});
+      this._noiseLayer({dur:.8,peak:v*.14,type:"bandpass",freq:2900,freqEnd:2000,
+        q:2.8,pan,attack:.3,delay:.06,verb:.52});}
+    else if(id==="rook"){ // panting: in, out, in
+      [[0,880,560],[.34,760,480],[.68,860,540]].forEach(([dl,f0,f1],i)=>
+        this._noiseLayer({dur:.3,peak:v*(i===1?.36:.42),type:"bandpass",
+          freq:f0,freqEnd:f1,q:1.05,pan,attack:.07,delay:dl,verb:.4,echo:.16}));
+      this._thump(56,40,.5,v*.12,pan,.35,.1);}
+    else if(id==="bell"){ // wheeze with a resonant edge
+      this._noiseLayer({dur:1.05,peak:v*.36,type:"bandpass",freq:610,freqEnd:880,
+        q:6.5,pan,attack:.28,hold:.25,verb:.52,echo:.2});
+      this._noiseLayer({dur:.9,peak:v*.15,type:"bandpass",freq:1250,freqEnd:900,
+        q:3.4,pan,attack:.24,delay:.05,verb:.5});}
+    else if(id==="ash"){ // sigh with the hum still inside it
+      this._noiseLayer({dur:1.0,peak:v*.32,type:"bandpass",freq:720,freqEnd:430,
+        q:1.3,pan,attack:.3,hold:.2,verb:.55,echo:.22});
+      this._layer({type:"sine",f0:330,f1:294,dur:.95,peak:v*.085,pan,cutoff:820,
+        vib:4.6,attack:.28,verb:.55,echo:.2});}
+    else{ // crowe: raspy air over a chest rumble
+      this._noiseLayer({dur:.85,peak:v*.38,type:"bandpass",freq:440,freqEnd:275,
+        q:1.05,pan,attack:.22,hold:.15,verb:.5,echo:.2});
+      this._layer({type:"sawtooth",f0:43,f1:34,dur:.8,peak:v*.26,pan,cutoff:170,
+        am:7,amDepth:.45,attack:.16,shape:true,verb:.48,echo:.18});} },
+  /* screams: formant stack + breath + sub, loud but never clipping */
+  scream(vol,pan,id){ if(!this.ctx)return;
+    const v=clamp(vol,0,1.15);
+    const V={crowe:{f:196,dur:1.85,sub:46,form:620},
+      vane:{f:740,dur:1.5,sub:0,form:1450},
+      rook:{f:392,dur:1.3,sub:92,form:880},
+      bell:{f:330,dur:1.55,sub:69,form:760},
+      ash:{f:659,dur:1.7,sub:123,form:1280}}[id]||
+      {f:440,dur:1.6,sub:62,form:950};
+    [1,2.02,2.94,4.21].forEach((mult,i)=>
+      this._layer({type:"sawtooth",f0:V.f*mult*.52,fMid:V.f*mult,fMidT:.15,f1:V.f*mult*.42,dur:V.dur,
+        peak:v*[.30,.15,.075,.038][i],pan,cutoff:3400-i*500,
+        formant:V.form*(1+i*.35),formantEnd:V.form*.72,formantGain:9,
+        vib:19+i*4,am:23,amDepth:.28,attack:.07,hold:V.dur*.34,shape:true,
+        verb:.62,echo:.34}));
+    this._noiseLayer({dur:V.dur*.9,peak:v*.20,type:"bandpass",freq:1500,
+      freqEnd:820,q:.9,pan,attack:.06,hold:V.dur*.3,verb:.6,echo:.3});
+    if(V.sub)this._thump(V.sub,V.sub*.6,V.dur,v*.30,pan,.55,.26);
     if(id==="rook")this.whistle(pan);
-    if(id==="ash")this._voiceOsc("sine",523,494,V.dur*.8,vol*.16,pan,1100,6);
-    if(id==="vane")this.noise(V.dur*.8,vol*.4,"bandpass",2400,2.2,pan,undefined,1400);
-    this.noise(V.dur*.85,vol*.45,"highpass",1300,.6,pan); },
+    if(id==="ash")this._layer({type:"sine",f0:523,f1:466,dur:V.dur*.8,
+      peak:v*.07,pan,cutoff:1100,vib:6,attack:.14,verb:.6,echo:.28});
+    if(id==="vane")this._noiseLayer({dur:V.dur*.85,peak:v*.16,type:"bandpass",
+      freq:2600,freqEnd:1650,q:2,pan,attack:.08,verb:.62,echo:.3});},
   pickup(){ [659,988].forEach((f,i)=>setTimeout(()=>this.tone("sine",f,f,.4,.20),i*110)); },
   unlock(){ this.tone("square",220,220,.06,.10); setTimeout(()=>this.tone("square",440,440,.09,.12),90);
     this.noise(.18,.14,"bandpass",1800,3); },
@@ -2161,10 +2584,12 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
   doorCreak(pan){ this.tone("sawtooth",rand(300,420),rand(140,200),.7,.035,pan); },
   clank(pan){ this.tone("square",rand(700,1400),rand(500,900),.3,.05,pan);
     this.noise(.12,.06,"highpass",2500,1,pan); },
-  whisper(pan,id){ if(id==="vane"){this.breath(.16,pan,"vane");
-      setTimeout(()=>this.breath(.12,pan,"vane"),520);return;}
-    this.noise(1.3,.055,"bandpass",1500,4,pan,undefined,900);
-    setTimeout(()=>this.noise(.9,.04,"bandpass",1900,5,pan,undefined,1100),500); },
+  whisper(pan,id){ if(id==="vane"){this.breath(.30,pan,"vane");
+      setTimeout(()=>this.breath(.22,pan,"vane"),560);return;}
+    this._noiseLayer({dur:1.35,peak:.075,type:"bandpass",freq:1550,freqEnd:920,
+      q:2.4,pan,attack:.3,hold:.35,verb:.6,echo:.26,am:11,amDepth:.4});
+    this._noiseLayer({dur:.95,peak:.045,type:"bandpass",freq:2400,freqEnd:1500,
+      q:3,pan,attack:.26,delay:.5,verb:.58,echo:.22});},
   heartbeat(vol){ this.tone("sine",58,40,.14,vol); setTimeout(()=>this.tone("sine",52,38,.12,vol*.7),190); },
   sting(){ [110,116.5,220,233].forEach(f=>this.tone("sawtooth",f,f*.97,1.4,.10)); },
   piano(freq,peak,pan){ if(!this.ctx)return; const c=this.ctx,now=c.currentTime;
@@ -2180,19 +2605,12 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
     this.noise(2.8,v*.55,"lowpass",150,.55,rand(-.3,.3),undefined,55);
     this.noise(.7,v*.20,"lowpass",520,.7,0,undefined,120);
     setTimeout(()=>this.noise(1.8,v*.30,"lowpass",105,.5,rand(-.5,.5),undefined,48),420); },
-  whistle(pan){ if(!this.ctx)return; const c=this.ctx,now=c.currentTime;
-    [0,.16].forEach(off=>{const o=c.createOscillator(),g=c.createGain();
-      o.type="sine";o.frequency.setValueAtTime(2350,now+off);
-      o.frequency.linearRampToValueAtTime(2650,now+off+.11);
-      const vib=c.createOscillator(),vg=c.createGain();
-      vib.frequency.value=38;vg.gain.value=180;vib.connect(vg);vg.connect(o.frequency);
-      g.gain.setValueAtTime(0,now+off);
-      g.gain.linearRampToValueAtTime(.075,now+off+.02);
-      g.gain.exponentialRampToValueAtTime(.0001,now+off+.14);
-      let out=g;if(c.createStereoPanner){const pp=c.createStereoPanner();
-        pp.pan.value=clamp(pan||0,-1,1);g.connect(pp);out=pp;}
-      o.connect(g);out.connect(this.master);
-      o.start(now+off);o.stop(now+off+.16);vib.start(now+off);vib.stop(now+off+.16);});},
+  whistle(pan){ if(!this.ctx)return; // breathy coach whistle, not a beep
+    [0,.17].forEach(off=>{
+      this._noiseLayer({dur:.15,peak:.055,type:"bandpass",freq:2350,freqEnd:2620,
+        q:9,pan,attack:.018,delay:off,verb:.45,echo:.2});
+      this._layer({type:"sine",f0:2350,f1:2620,dur:.15,peak:.028,pan,
+        cutoff:4200,vib:36,attack:.018,delay:off,verb:.45,echo:.2});});},
   phoneBuzz(pan){ [0,150,300].forEach(ms=>setTimeout(()=>this.tone("square",118,112,.09,.075,pan),ms)); },
   drag(pan){ this.noise(1.15,.20,"bandpass",420,.8,pan,undefined,180);
     this.tone("sawtooth",92,48,1.0,.055,pan); },
@@ -2218,8 +2636,11 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
   distantScream(pan){ const v=.10; this.tone("sawtooth",980,520,1.5,v*.55,pan);
     this.noise(1.3,v*.35,"bandpass",1500,2.4,pan,undefined,800);
     setTimeout(()=>this.whisper(pan),900); },
-  schoolBell(pan){ [0,420,840].forEach(ms=>setTimeout(()=>{
-      this.tone("square",1568,1560,.34,.028,pan);this.tone("square",2093,2080,.3,.018,pan);},ms)); },
+  schoolBell(pan){ [0,.42,.84].forEach(off=>{ // struck bell modes + hall
+      [1568,2093,2637].forEach((f,i)=>this._layer({type:"sine",f0:f,f1:f*.995,
+        dur:.9-i*.18,peak:.030/(1+i),pan,cutoff:5200,attack:.004,delay:off,verb:.65,echo:.2}));
+      this._noiseLayer({dur:.05,peak:.02,type:"highpass",freq:3200,q:.7,
+        pan,attack:.003,delay:off,verb:.6});});},
   drip(pan){ this.tone("sine",rand(900,1300),rand(420,560),.14,.055,pan);
     setTimeout(()=>this.noise(.08,.025,"highpass",2400,1,pan),90); },
   ventBang(pan){ this.noise(.3,.22,"lowpass",380,.8,pan); this.tone("sine",96,44,.34,.22,pan);
@@ -2249,7 +2670,44 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
     setTimeout(()=>this.unlock(),560);},
   drink(){this.noise(.16,.16,"highpass",2200,.8);this.tone("sine",620,980,.22,.10);
     setTimeout(()=>this.noise(.35,.07,"bandpass",900,1),180);},
-  birdsScatter(pan){ for(let i=0;i<5;i++)setTimeout(()=>this.tone("sine",rand(2100,2900),rand(1500,1900),.12,.035,pan),i*90); }
+  birdsScatter(pan){ for(let i=0;i<5;i++)setTimeout(()=>this.tone("sine",rand(2100,2900),rand(1500,1900),.12,.035,pan),i*90); },
+  /* v1.4.0 teacher-ability sounds: Bell's glass warning is the dodge cue */
+  bellWarn(pan,vol){ const v=vol||.5; // glass clink: resonant modes + air
+    [2470,3310,4120].forEach((f,i)=>this._layer({type:"sine",f0:f,f1:f*.97,
+      dur:.34-i*.07,peak:v*.075/(1+i*.8),pan,cutoff:6400,attack:.003,verb:.5,echo:.22}));
+    [0,.1].forEach(off=>this._noiseLayer({dur:.06,peak:v*.07,type:"highpass",
+      freq:3400,q:.8,pan,attack:.003,delay:off,verb:.45}));
+    this._noiseLayer({dur:.55,peak:v*.085,type:"bandpass",freq:1500,freqEnd:2300,
+      q:2.2,pan,attack:.16,verb:.5,echo:.2});},
+  bellThrow(pan){ this._noiseLayer({dur:.45,peak:.20,type:"bandpass",
+      freq:620,freqEnd:2100,q:1.2,pan,attack:.05,verb:.45,echo:.18});
+    this._noiseLayer({dur:.4,peak:.07,type:"bandpass",freq:1800,freqEnd:900,
+      q:2.4,pan,attack:.04,delay:.04,verb:.45});},
+  bellShatter(pan,vol){ const v=vol||.5;
+    this._noiseLayer({dur:.18,peak:v*.34,type:"highpass",freq:3000,freqEnd:4200,
+      q:.8,pan,attack:.003,verb:.5,echo:.2});
+    [0,.06,.14,.25].forEach(off=>{
+      const f=rand(2300,3800);
+      this._layer({type:"sine",f0:f,f1:f*.82,dur:.22,peak:v*.045,pan,
+        cutoff:6800,attack:.003,delay:off,verb:.55,echo:.22});});
+    this._noiseLayer({dur:.85,peak:v*.13,type:"bandpass",freq:2400,freqEnd:1450,
+      q:.7,pan,attack:.05,verb:.52,echo:.18});},
+  bellHit(){ this.bellShatter(0,.95); this.sting();
+    this.noise(.5,.30,"bandpass",900,1.1,0,undefined,420);
+    this.tone("sine",150,58,.5,.30); },
+  croweCharge(pan){ // rising chest swell + electrical crackle
+    this._layer({type:"sawtooth",f0:82,f1:196,dur:.62,peak:.055,pan,
+      cutoff:520,formant:300,formantEnd:460,am:9,amDepth:.4,attack:.14,
+      shape:true,verb:.5,echo:.2});
+    [0,.15,.31,.47].forEach(off=>this._noiseLayer({dur:.045,peak:.045,
+      type:"highpass",freq:2900,q:.8,pan,attack:.003,delay:off,verb:.45}));
+    this._noiseLayer({dur:.6,peak:.05,type:"highpass",freq:2600,freqEnd:3600,
+      q:.8,pan,attack:.18,verb:.48,echo:.16});},
+  croweLightKill(pan){ this.batteryClick(); this.sting();
+    this.noise(.4,.22,"highpass",2200,.8,pan,undefined,700); },
+  ashRipWarn(pan){ this.locker(pan); this.chairScrape(pan);
+    setTimeout(()=>this.locker(pan),260);
+    setTimeout(()=>this.clank(pan),520); }
 };
 addEventListener("pointerdown",()=>AU.init(),{passive:true});
 addEventListener("keydown",()=>AU.init());
@@ -3405,10 +3863,11 @@ function deviceTier(){
   if(coarseMQ.matches&&((mem&&mem<=3)||(cores&&cores<=4&&smallSide<=500)))return"weak";
   if(coarseMQ.matches)return"mobile";
   return gpuTier();}
-/* Default quality by device: Medium almost everywhere (smooth 60 fps
-   first), Low on weak devices. The player can raise it in settings. */
+/* Default quality by device: Low on every phone/tablet (touch) and weak
+   device — smooth first, no stutter; Medium on desktop. The player can
+   raise it in settings any time. */
 function autoQualityDefault(){
-  return deviceTier()==="weak"?"performance":"balanced";}
+  return coarseMQ.matches||deviceTier()==="weak"?"performance":"balanced";}
 let autoScale=1;
 function computeQuality(){
   /* [dprCap, particles, maxPixels, grain, viewDist, liteShader] */
@@ -3518,7 +3977,7 @@ SKINS.forEach((s,i)=>{const b=document.createElement("button");b.className="sw"+
 const G={mode:"title", // title | lobby | preview | intro | playing | paused | note | journal | ending | dead | won
   time:0,startAt:0,stage:0,sub:0,power:false,hasFuse:false,hasKey:false,
   carrying:false,carryingByMe:false,missionTimer:0,valveClean:true,zone:"",zoneSeen:{},breathTimerP:0,
-  player:null,monster:null,monsters:[],remotes:{},isHost:true,net:null,roomCode:"",tools:null,toolPickups:[],caches:[],decoys:[],flares:[],smokes:[],traps:[],hidden:null,hideSaw:false,nearestMonster:null,nearestMonsterDist:99,
+  player:null,monster:null,monsters:[],remotes:{},isHost:true,net:null,roomCode:"",tools:null,toolPickups:[],caches:[],decoys:[],flares:[],smokes:[],traps:[],projectiles:[],splashes:[],bellWarned:false,hidden:null,hideSaw:false,nearestMonster:null,nearestMonsterDist:99,
   chase:0,shake:0,flicker:1,ambientTimer:4,heartTimer:0,lightning:0,alarm:0,
   thunderTimer:7,pianoTimer:5,interactHold:0,interactKey:"",lore:{},deaths:0,
   cine:null,chapterTimer:null,storyTimer:null,ready:true};
@@ -3531,22 +3990,46 @@ const LOBBY={maxPlayers:4,visibility:"private",inRoom:false,leader:true,
   publicRooms:new Map(),search:"",hasSpace:false,countFilter:"any",
   diffFilter:"any",sort:"random",browser:null,browserState:"idle",
   hostPub:null,heartbeat:null};
+/* v1.4.0 rebalance: ONLY Rook is fast. Player sprint is 6.15 m/s;
+   every other teacher chases BELOW that (4.85–5.25 on Normal, hard
+   capped at 5.85 even on Nightmare / surge / lunge), so a sprint
+   always opens distance on them — their danger is their ability,
+   not raw speed. Rook chases at 6.55: he alone outruns your sprint.
+   speeds = [wander, investigate, chase] m/s on Normal. */
+const PLAYER_SPRINT=6.15;
 const MONSTER_DEFS=[
  {id:"crowe",name:"Principal Crowe",short:"CROWE",zone:"Principal wing",spawn:[34,21],yaw:Math.PI,
-  height:1.88,build:1.06,speed:1.02,hear:1.10,ability:"lights",limp:.03,skin:[.86,.76,.64],hair:[.44,.42,.40],
+  height:1.88,build:1.06,speeds:[2.25,3.85,5.25],hear:1.10,ability:"lights",limp:.015,stepMul:1.08,skin:[.86,.76,.64],hair:[.44,.42,.40],
   outfit:[.125,.135,.175],shirt:[.80,.77,.70],tie:[.34,.03,.06],accent:[.72,.08,.13],hairStyle:"swept",prop:"blindfold"},
  {id:"vane",name:"Ms. Vane",short:"VANE",zone:"Library",spawn:[12,12],yaw:Math.PI/2,
-  height:1.78,build:.88,speed:.94,hear:1.55,ability:"ears",limp:.05,skin:[.78,.62,.50],hair:[.30,.18,.12],
+  height:1.78,build:.88,speeds:[2.05,3.55,4.85],hear:1.55,ability:"ears",limp:.02,stepMul:.82,skin:[.78,.62,.50],hair:[.30,.18,.12],
   outfit:[.30,.07,.22],shirt:[.78,.72,.66],tie:[.55,.36,.72],accent:[.72,.45,.9],hairStyle:"bun",prop:"glasses"},
  {id:"rook",name:"Coach Rook",short:"ROOK",zone:"Gym Hall",spawn:[54,10],yaw:-Math.PI/2,
-  height:1.90,build:1.18,speed:1.18,hear:.92,ability:"runner",limp:.015,skin:[.62,.45,.33],hair:[.05,.045,.04],
+  height:1.90,build:1.18,speeds:[2.95,5.05,6.55],hear:.92,ability:"runner",limp:0,stepMul:1.12,skin:[.62,.45,.33],hair:[.05,.045,.04],
   outfit:[.05,.30,.20],shirt:[.88,.88,.84],tie:[.95,.75,.20],accent:[.95,.75,.20],hairStyle:"crop",prop:"whistle"},
  {id:"bell",name:"Mr. Bell",short:"BELL",zone:"Science wing",spawn:[34,9],yaw:Math.PI,
-  height:1.84,build:.94,speed:1.04,hear:1.05,ability:"silent",limp:.07,skin:[.90,.72,.56],hair:[.55,.52,.48],
+  height:1.84,build:.94,speeds:[2.15,3.70,5.00],hear:1.05,ability:"silent",limp:.16,stepMul:.92,skin:[.90,.72,.56],hair:[.55,.52,.48],
   outfit:[.78,.80,.78],shirt:[.16,.28,.24],tie:[.08,.38,.24],accent:[.25,.65,.45],hairStyle:"bald",prop:"labcoat"},
  {id:"ash",name:"Mrs. Ash",short:"ASH",zone:"Cafeteria / Bus Bay",spawn:[54,23],yaw:Math.PI/2,
-  height:1.74,build:1.04,speed:1.00,hear:1.08,ability:"breaker",limp:.09,skin:[.72,.54,.40],hair:[.68,.66,.62],
+  height:1.74,build:1.04,speeds:[2.10,3.80,5.15],hear:1.08,ability:"breaker",limp:.12,stepMul:.78,skin:[.72,.54,.40],hair:[.68,.66,.62],
   outfit:[.42,.24,.10],shirt:[.84,.78,.68],tie:[.78,.42,.12],accent:[.95,.55,.16],hairStyle:"greybun",prop:"apron"}];
+/* Hard caps per state. Non-Rook chase can never reach PLAYER_SPRINT. */
+function monsterSpeedCap(m,state){
+  const rook=m.def&&m.def.ability==="runner";
+  if(state==="chase")return rook?6.95:5.85;
+  if(state==="investigate"||state==="search")return rook?5.60:4.60;
+  return rook?3.40:3.00;}
+function monsterStateSpeed(m,state){
+  const def=m.def||MONSTER_DEFS[0],rook=def.ability==="runner";
+  const idx=state==="chase"?2:(state==="investigate"||state==="search")?1:0;
+  let sp=def.speeds[idx];
+  if(state==="search")sp*=.92;
+  const d=SETTINGS.difficulty;
+  sp*=rook?(d==="story"?.96:d==="nightmare"?1.06:1)
+          :(d==="story"?.88:d==="nightmare"?1.08:1);
+  /* anger (story progress) adds a little heat, never past the cap */
+  sp+=(m.anger||0)*(state==="chase"?.26:state==="wander"?.05:.12);
+  return Math.min(sp,monsterSpeedCap(m,state));}
 const MONSTER_WAYPOINTS={
  crowe:[[34,21],[28,22],[35,24],[27,19],[41,15],[33,17]],
  vane:[[12,12],[17,12],[8,8],[18,8],[12,14],[4,15]],
@@ -3556,8 +4039,10 @@ const MONSTER_WAYPOINTS={
 function makeMonsterActor(x,z,yaw,state,variant){
   const v=Number.isInteger(variant)?variant:0,def=MONSTER_DEFS[v]||MONSTER_DEFS[0];
   return{x,z,yaw:yaw||0,variant:v,def,name:def.name,short:def.short,zone:def.zone,
-  speed:3.39*def.speed,baseSpeed:3.39*def.speed,slowTimer:0,anger:.05,state:state||"wander",
+  speed:def.speeds[0],baseSpeed:def.speeds[0],slowTimer:0,anger:.05,state:state||"wander",
   surge:0,lungeT:0,lungeCd:0,recoverT:0,chaseT:0,
+  throwCd:rand(2.2,4.2),throwWindup:0,throwAnimT:0,throwTarget:null,
+  ripWindup:0,ripCd:0,ripAnimT:0,lightWindup:0,lightAnimT:0,abilityAmt:0,
   target:null,lastHeard:null,path:[],pathI:0,repath:Math.random()*.5,stepAcc:0,anim:0,phase:Math.random()*6,
   screamCd:0,growlTimer:rand(2.5,6),breathTimer:rand(.4,1.4),loseTimer:0,searchTimer:0,
   alert:0,jaw:0,headTilt:0,headYaw:0,reach:0,listen:0,caught:false,attack:0,gaitAmp:0,moveSpeed:0,
@@ -3567,6 +4052,7 @@ function makeMonsterActor(x,z,yaw,state,variant){
 function spawnPlayer(){const[x,z]=cellToWorld(22,28);
   return{x:x+1,z,yaw:Math.PI,pitch:0,targetYaw:Math.PI,targetPitch:0,yawVel:0,
     h:1.62,crouch:false,flash:true,noise:0,stam:1,camRoll:0,fovSm:1.22,bobAmp:0,
+    stunT:0,stunImmune:0,
     vx:0,vz:0,stepAcc:0,bob:0,tilt:0,moving:false,sprinting:false,voice:0,anim:0,phase:0,speed:0,
     name:($("nameIn").value||"Student").trim().slice(0,14)||"Student",skin:skinIdx};}
 function spawnMonsters(){return MONSTER_DEFS.map((def,i)=>{
@@ -3925,6 +4411,7 @@ function resetGame(){G.stage=0;G.sub=0;G.power=false;G.hasFuse=false;G.hasKey=fa
   G.player=spawnPlayer();G.monsters=spawnMonsters();G.monster=G.monsters[0];
   G.teleportGrace=performance.now()+1500;AC.lastX=null;AC.strikes=0;AC.blocked=false;
   G.nearestMonster=G.monster;G.nearestMonsterDist=99;G.startAt=performance.now();
+  G.projectiles=[];G.splashes=[];G.bellWarned=false;G.lightKillCd=0;
   G.hidden=null;G.hideSaw=false;G.side={idx:0,progress:0};$("hideOverlay").classList.add("hidden");
   resetTools();updateObjective();updateJournal();updateSideMissionUI();}
 
@@ -4115,7 +4602,10 @@ $("installBtn").addEventListener("click",async()=>{AU.init();AU.click();
 canvas.addEventListener("pointerdown",e=>{
   if(e.pointerType==="mouse")return;
   if(G.mode!=="playing"||lookTouch!==null)return;
-  if(e.clientX<innerWidth*.32&&e.clientY>innerHeight*.5)return;
+  /* keep clear of the joystick corner only (its real rect + margin),
+     so the rest of the left side still drags the camera */
+  const jr=joy.getBoundingClientRect();
+  if(e.clientX<jr.right+26&&e.clientY>jr.top-26)return;
   lookTouch={id:e.pointerId,x:e.clientX,y:e.clientY};
   try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
 canvas.addEventListener("pointermove",e=>{
@@ -4161,9 +4651,14 @@ bindBtn("btnFlash",()=>toggleFlash());
 bindBtn("btnInteract",b=>{interactHeld=true;b.classList.add("on")},
   b=>{interactHeld=false;b.classList.remove("on")});
 bindBtn("btnCrouch",b=>{if(!G.player)return;
-  G.player.crouch=!G.player.crouch;b.classList.toggle("on",G.player.crouch);});
-bindBtn("btnSprint",b=>{touchSprint=true;b.classList.add("on")},
-  b=>{touchSprint=false;b.classList.remove("on")});
+  G.player.crouch=!G.player.crouch;b.classList.toggle("on",G.player.crouch);
+  if(G.player.crouch){touchSprint=false;$("btnSprint").classList.remove("on");}});
+/* RUN is a toggle on touch: holding it would need a third finger
+   (joystick + look already take both thumbs). Tap on, tap off. */
+bindBtn("btnSprint",b=>{touchSprint=!touchSprint;
+  b.classList.toggle("on",touchSprint);
+  if(touchSprint&&G.player&&G.player.crouch){G.player.crouch=false;
+    $("btnCrouch").classList.remove("on");}});
 bindBtn("btnTool",b=>{b.classList.add("on");useSelectedTool();},
   b=>b.classList.remove("on"));
 bindBtn("btnToolNext",b=>{b.classList.add("on");cycleTool();},
@@ -4627,11 +5122,11 @@ function closeNote(){$("noteOverlay").classList.add("hidden");G.mode="playing";A
 $("noteClose").addEventListener("click",closeNote);
 function angerMonster(a){
   for(const m of allMonsters()){m.anger=a;
-    // Fast teachers (v1.3.2): patrol ~2.5-3.2 m/s, investigate ~4-5,
-    // chase ~5.4-6.0 early (Rook ~6.9, above a 6.15 sprint) and hotter
-    // as anger rises. Escapable via hiding/tools: surge fades, a missed
-    // lunge leaves them recovering, and long chases wind them down.
-    m.speed=(3.35+a*.75)*diff().speed*(m.def?m.def.speed:1);}}
+    /* v1.4.0: only Rook is fast (6.55 chase > 6.15 sprint). The rest
+       chase at 4.85–5.25, capped at 5.85 — anger adds heat inside
+       monsterStateSpeed(), never past the cap. Their threat is the
+       ability: light-kill, super-hearing, flask throws, locker rips. */
+    m.speed=monsterStateSpeed(m,m.state);}}
 function makeNoiseAt(who,radius){
   const heard=allMonsters()
     .map(m=>({m,d:Math.hypot(m.x-who.x,m.z-who.z)}))
@@ -4654,7 +5149,7 @@ function monsterHunt(who,specific){
     if(m.state!=="chase")m.surge=1; // burst of acceleration on hearing you
     if(m.state!=="chase"&&m.screamCd<=0){const p=G.player;
       const d=p?Math.hypot(m.x-p.x,m.z-p.z):20;
-      AU.scream(clamp(1.12-d/50,.10,1),panTo(m.x,m.z),m.def&&m.def.id);m.screamCd=9.5;}
+      AU.scream(clamp(1.15*AU.att(d,.05),.12,1.05),panTo(m.x,m.z),m.def&&m.def.id);m.screamCd=9.5;}
     m.state="chase";m.target={x:who.x,z:who.z};m.lastHeard={x:who.x,z:who.z};
     m.loseTimer=0;m.repath=0;m.alert=1;m.jaw=1;m.reach=1;m.headTilt=1;}}
 function panTo(x,z){const p=G.player,dx=x-p.x,dz=z-p.z;
@@ -4703,6 +5198,9 @@ function drawCompass(){const cv=$("compass"),g=cv.getContext("2d"),w=cv.width,h=
 function stepLenFor(speed,crouch){ // metres per step at a given ground speed
   return crouch?.52:clamp(.58+speed*.145,.58,1.5);}
 function updatePlayer(dt){const p=G.player;
+  /* Bell flask hit: brief slow/stun (never instant death) + immunity */
+  p.stunT=Math.max(0,(p.stunT||0)-dt);
+  p.stunImmune=Math.max(0,(p.stunImmune||0)-dt);
   /* --- buttery look: ease yaw/pitch toward the mouse/touch target --- */
   if(p.targetYaw===undefined){p.targetYaw=p.yaw;p.targetPitch=p.pitch;}
   let dyaw=p.targetYaw-p.yaw;
@@ -4727,7 +5225,7 @@ function updatePlayer(dt){const p=G.player;
   if(keys.KeyD||keys.ArrowRight)ix+=1; if(keys.KeyA||keys.ArrowLeft)ix-=1;
   ix+=joyVec.x; iz-=joyVec.y;
   const mag=Math.hypot(ix,iz); if(mag>1){ix/=mag;iz/=mag;}
-  const wantSprint=(keys.ShiftLeft||keys.ShiftRight||touchSprint||mag>.94&&isTouchUI())&&iz>.08&&!p.crouch&&!G.carryingByMe;
+  const wantSprint=(keys.ShiftLeft||keys.ShiftRight||touchSprint||mag>.94&&isTouchUI())&&iz>.08&&!p.crouch&&!G.carryingByMe&&!(p.stunT>0);
   p.sprinting=wantSprint&&p.stam>0.02;
   if(p.sprinting){p.stam=Math.max(0,p.stam-dt*.185*diff().stamina);p.stamDelay=.5;}
   else{p.stamDelay=Math.max(0,(p.stamDelay||0)-dt);
@@ -4735,8 +5233,8 @@ function updatePlayer(dt){const p=G.player;
   const joyMag=Math.hypot(joyVec.x,joyVec.y);
   const analogRaw=joyMag>0?clamp(joyMag,0,1):1;
   const analog=analogRaw*analogRaw*(3-2*analogRaw); // smoothstep stick curve
-  const speed=(p.crouch?1.52:p.sprinting?6.15:3.38)*(p.sprinting?1:lerp(.40,1,analog))
-    *(G.carryingByMe?.8:1);
+  const speed=(p.crouch?1.52:p.sprinting?PLAYER_SPRINT:3.38)*(p.sprinting?1:lerp(.40,1,analog))
+    *(G.carryingByMe?.8:1)*(p.stunT>0?.36:1);
   const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw),rx=-Math.cos(p.yaw),rz=Math.sin(p.yaw);
   const tx=(fx*iz+rx*ix)*speed,tz=(fz*iz+rz*ix)*speed;
   /* smooth acceleration / deceleration: quick to start, planted to stop,
@@ -4821,10 +5319,81 @@ function patrolTarget(m){
   if(Math.random()<.14)return WAYPOINTS[Math.random()*WAYPOINTS.length|0];
   m.patrolI=((m.patrolI||0)+1+Math.floor(Math.random()*2))%list.length;
   return list[m.patrolI];}
+/* ---- Bell's acid flasks (v1.4.0) ----
+   Thrown from 6.5–19 m after a 0.68 s windup with a glass-clink
+   warning. The flask flies at chest height with only partial
+   lead — strafe sideways or crouch under it and it sails past.
+   A hit slows/stuns
+   briefly; it never kills outright. Host is authoritative; guests
+   get a spawn event and simulate the same arc visually. */
+const FLASK_GRAV=5.2,FLASK_SPEED=13;
+function bellReleaseFlask(m,pl){
+  const ref=pl.ref||pl;
+  const dx=pl.x-m.x,dz=pl.z-m.z,dist=Math.max(Math.hypot(dx,dz),.001);
+  const flight=dist/FLASK_SPEED;
+  const tvx=Number.isFinite(ref.vx)?ref.vx:0,tvz=Number.isFinite(ref.vz)?ref.vz:0;
+  const aimX=pl.x+tvx*flight*.55,aimZ=pl.z+tvz*flight*.55;
+  const aimY=1.38; // chest height: crouch and it sails over your head
+  const sx=m.x+dx/dist*.45,sz=m.z+dz/dist*.45,sy=1.58;
+  const proj={x:sx,y:sy,z:sz,
+    vx:(aimX-sx)/flight,vz:(aimZ-sz)/flight,
+    vy:(aimY-sy)/flight+.5*FLASK_GRAV*flight,
+    t:0,life:3.2,spin:rand(0,6.28),dead:false};
+  G.projectiles=G.projectiles||[];G.projectiles.push(proj);
+  AU.bellThrow(panTo(m.x,m.z));
+  if(G.isHost&&G.net)netBroadcast({t:"flaskFx",x:proj.x,y:proj.y,z:proj.z,
+    vx:proj.vx,vy:proj.vy,vz:proj.vz});
+  return proj;}
+function applyBellHitLocal(){
+  const p=G.player;if(!p||(p.stunImmune||0)>0||G.hidden)return;
+  p.stunT=1.7;p.stunImmune=4.5;
+  p.stam=Math.max(0,p.stam-.35);p.sprinting=false;
+  AU.bellHit();toast(t("bellHit"),3800);
+  const hurt=$("hurt");if(hurt){hurt.style.opacity=.78;G._hurtOp=null;}}
+function flaskShatter(proj,hit){
+  proj.dead=true;
+  G.splashes=G.splashes||[];
+  G.splashes.push({x:proj.x,y:Math.max(proj.y,.12),z:proj.z,t:.85});
+  const p=G.player,d=p?Math.hypot(proj.x-p.x,proj.z-p.z):20;
+  if(!hit&&d<26)AU.bellShatter(panTo(proj.x,proj.z),clamp(1-d/26,.08,.8));}
+function updateProjectiles(dt){
+  if(G.splashes&&G.splashes.length){
+    for(const s of G.splashes)s.t-=dt;
+    G.splashes=G.splashes.filter(s=>s.t>0);}
+  if(!G.projectiles||!G.projectiles.length)return;
+  const players=G.isHost?allPlayers():[];
+  for(const proj of G.projectiles){
+    if(proj.dead)continue;
+    proj.t+=dt;proj.life-=dt;proj.spin+=dt*11;
+    const speed=Math.hypot(proj.vx,proj.vy,proj.vz);
+    const steps=Math.max(1,Math.ceil(speed*dt/.16)),sdt=dt/steps;
+    for(let i=0;i<steps&&!proj.dead;i++){
+      proj.vy-=FLASK_GRAV*sdt;
+      proj.x+=proj.vx*sdt;proj.y+=proj.vy*sdt;proj.z+=proj.vz*sdt;
+      if(proj.y<=.07){proj.y=.07;flaskShatter(proj,false);break;}
+      if(proj.y<2.7&&collides(proj.x,proj.z,.10)){flaskShatter(proj,false);break;}
+      if(G.isHost&&proj.t>.12){
+        for(const pl of players){
+          if(pl.ref===G.player&&G.hidden)continue;
+          if(pl.ref.dead)continue;
+          const hd=Math.hypot(proj.x-pl.x,proj.z-pl.z);
+          const topY=pl.ref.crouch?1.18:1.78;
+          if(hd<.58&&proj.y>.16&&proj.y<topY){
+            flaskShatter(proj,true);
+            if(pl.ref===G.player)applyBellHitLocal();
+            else if(pl.ref.id)netSendTo(pl.ref.id,{t:"bellHit"});
+            break;}}}}
+    if(proj.life<=0)proj.dead=true;}
+  G.projectiles=G.projectiles.filter(pr=>!pr.dead);}
 function updateMonsterActor(m,dt,players){
   const p=G.player;if(!m||!p)return;
   m.screamCd-=dt;if(m.slowTimer>0)m.slowTimer-=dt;
   m.surge=Math.max(0,(m.surge||0)-dt*.5);
+  m.throwCd=Math.max(0,(m.throwCd||0)-dt);
+  m.ripCd=Math.max(0,(m.ripCd||0)-dt);
+  m.throwAnimT=Math.max(0,(m.throwAnimT||0)-dt);
+  m.ripAnimT=Math.max(0,(m.ripAnimT||0)-dt);
+  m.lightAnimT=Math.max(0,(m.lightAnimT||0)-dt);
   m.lungeCd=Math.max(0,(m.lungeCd||0)-dt);
   m.recoverT=Math.max(0,(m.recoverT||0)-dt);
   if(m.lungeT>0){m.lungeT-=dt;if(m.lungeT<=0)m.recoverT=.75;} // missed lunge = your window
@@ -4837,7 +5406,11 @@ function updateMonsterActor(m,dt,players){
     for(const pl of players){
       const d=Math.hypot(m.x-pl.x,m.z-pl.z);
       const hearMul=diff().hear*(m.def?m.def.hear:1);
-      const hearR=pl.noise<((m.def&&m.def.ability==="ears")?.055:.12)?0:(4.2+pl.noise*23)*hearMul;
+      /* Vane (ears): hears crouch-steps and breathing from far —
+         threshold .028 vs .12 for everyone else, longer radius. */
+      const ears=m.def&&m.def.ability==="ears";
+      const hearR=pl.noise<(ears?.028:.12)?0
+        :Math.min(42,(ears?5.0+pl.noise*26:4.2+pl.noise*23)*hearMul);
       if(d<hearR){
         m.lastHeard={x:pl.x,z:pl.z};m.headTilt=1;m.listen=1;
         if(pl.noise>.58||d<7.6){
@@ -4866,8 +5439,42 @@ function updateMonsterActor(m,dt,players){
       else{m.loseTimer+=dt;
         if(m.loseTimer>diff().lose){m.state="search";m.target=m.lastHeard||m.target;
           m.searchTimer=2.6;m.repath=0;
-          if(dP<34)AU.growl(clamp(1-dP/34,0,1)*.55,panTo(m.x,m.z));}}
+          if(dP<38)AU.growl(.85*AU.att(dP,.15),panTo(m.x,m.z),m.def&&m.def.id);}}
     }
+    /* --- Bell: silent stalker + flask thrower ---
+       Plants his feet, glass clinks (your dodge cue), then throws.
+       Only with a clear line, at range, on a cooldown — never spam. */
+    if(m.def&&m.def.ability==="silent"){
+      if(m.throwWindup>0){
+        m.throwWindup-=dt;m.reach=1;m.jaw=Math.max(m.jaw,.8);
+        const tp=m.throwTarget;
+        if(tp){const wantYaw=Math.atan2(tp.x-m.x,tp.z-m.z);
+          let dy=wantYaw-m.yaw;
+          while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
+          m.yaw+=clamp(dy,-dt*5.5,dt*5.5);}
+        if(m.throwWindup<=0){
+          const pl=tp?players.find(o=>o.ref===tp):null;
+          const dT=pl?Math.hypot(m.x-pl.x,m.z-pl.z):99;
+          if(pl&&!pl.ref.dead&&dT<22&&m.slowTimer<=0&&!(pl.ref===G.player&&G.hidden)&&
+             lineOfSight(m.x,m.z,pl.x,pl.z))
+            bellReleaseFlask(m,pl);
+          m.throwTarget=null;
+          m.throwCd=SETTINGS.difficulty==="nightmare"?rand(3.2,4.4):rand(3.8,5.4);}}
+      else if(m.throwCd<=0&&m.slowTimer<=0&&
+              (m.state==="chase"||m.state==="investigate")){
+        let best=null,bd=1e9;
+        for(const pl of players){
+          if(pl.ref.dead)continue;
+          if(pl.ref===G.player&&G.hidden)continue;
+          const d=Math.hypot(m.x-pl.x,m.z-pl.z);
+          if(d<bd&&(m.state==="chase"||pl.noise>.30)){bd=d;best=pl;}}
+        if(best&&bd>6.5&&bd<19&&lineOfSight(m.x,m.z,best.x,best.z)){
+          m.throwWindup=.68;m.throwAnimT=1.05;m.throwTarget=best.ref;
+          m.reach=1;m.jaw=1;m.alert=1;
+          const dLocal=Math.hypot(m.x-p.x,m.z-p.z);
+          AU.bellWarn(panTo(m.x,m.z),clamp(1.15-dLocal/30,.25,1));
+          if(best.ref===G.player&&!G.bellWarned){
+            G.bellWarned=true;toast(t("bellWarn"),4200);}}}}
     const atTarget=m.target&&Math.hypot(m.x-m.target.x,m.z-m.target.z)<1.35;
     const searching=(m.state==="investigate"||m.state==="search")&&atTarget;
     if(searching){
@@ -4901,7 +5508,7 @@ function updateMonsterActor(m,dt,players){
     /* --- movement + separation + stuck recovery --- */
     if(m.unstickTimer>0){
       m.unstickTimer-=dt;
-      intendedSpeed=m.speed*.9;
+      intendedSpeed=monsterStateSpeed(m,m.state)*.9;
       const uk=1-Math.exp(-dt*8);
       m.vx=lerp(m.vx||0,m.unstickX*intendedSpeed,uk);
       m.vz=lerp(m.vz||0,m.unstickZ*intendedSpeed,uk);
@@ -4911,18 +5518,24 @@ function updateMonsterActor(m,dt,players){
       let dx=tx-m.x,dz=tz-m.z;const d=Math.hypot(dx,dz);
       if(d>.12){
         const ab=m.def?m.def.ability:"";
-        intendedSpeed=m.speed*(m.state==="chase"?(ab==="runner"?1.80:1.72):
-          m.state==="investigate"?(ab==="silent"?1.26:1.18):
-          m.state==="search"?(ab==="breaker"?1.00:.90):.80);
-        intendedSpeed=Math.min(intendedSpeed,5.9+diff().speed);
+        /* v1.4.0: absolute per-teacher speeds. Only Rook (runner)
+           exceeds the 6.15 sprint; everyone else is capped at 5.85
+           through surge and lunge alike. */
+        intendedSpeed=monsterStateSpeed(m,m.state);
         if(m.state==="chase"||m.state==="investigate")
-          intendedSpeed*=1+.15*(m.surge||0); // acceleration burst on fresh noise
+          intendedSpeed*=1+.06*(m.surge||0); // small burst on fresh noise
         if(m.state==="chase"&&(m.chaseT||0)>6)
           intendedSpeed*=Math.max(.86,1-((m.chaseT||0)-6)*.035); // long chase winds them
-        intendedSpeed=Math.min(intendedSpeed,7.3);
-        if(m.lungeT>0)intendedSpeed=Math.min(intendedSpeed*1.42,8.8);
+        intendedSpeed=Math.min(intendedSpeed,monsterSpeedCap(m,m.state));
+        if(m.lungeT>0)
+          intendedSpeed=Math.min(intendedSpeed*(ab==="runner"?1.22:1.16),
+            ab==="runner"?7.7:5.85);
         else if(m.recoverT>0)intendedSpeed*=.70;
+        if(m.throwWindup>0)intendedSpeed*=.20; // Bell plants to throw
+        if(m.ripWindup>0)intendedSpeed*=.15;   // Ash plants to rip
+        if(m.lightWindup>0)intendedSpeed*=.45; // Crowe raises his arm
         if(m.slowTimer>0){intendedSpeed*=.32;m.lungeT=0;}
+        m.speed=intendedSpeed;
         dx/=d;dz/=d;
         // separation: teachers do not overlap/stack in doorways
         for(const o of allMonsters()){if(o===m)continue;
@@ -4943,10 +5556,14 @@ function updateMonsterActor(m,dt,players){
         /* lunge: close, facing you, clear line — a committed grab-dash.
            It overshoots if you sidestep, then they recover slowly. */
         if(m.state==="chase"&&m.lungeCd<=0&&m.lungeT<=0&&m.recoverT<=0&&
-           m.slowTimer<=0&&align>.72&&m.target&&tx===m.target.x&&tz===m.target.z){
+           m.slowTimer<=0&&m.throwWindup<=0&&align>.72&&m.target&&tx===m.target.x&&tz===m.target.z){
           const dTgt=Math.hypot(m.target.x-m.x,m.target.z-m.z);
-          if(dTgt>2.1&&dTgt<4.3){m.lungeT=.38;m.lungeCd=2.7;m.reach=1;m.jaw=1;
-            if(dP<20)AU.growl(.85,panTo(m.x,m.z),m.def&&m.def.id);}}
+          const rook=m.def&&m.def.ability==="runner";
+          /* Rook lunges from further, faster; the rest get a short
+             grab-dash that still stays under your sprint. */
+          if(dTgt>(rook?2.4:2.0)&&dTgt<(rook?4.6:3.4)){
+            m.lungeT=rook?.42:.34;m.lungeCd=rook?2.4:3.0;m.reach=1;m.jaw=1;
+            if(dP<22)AU.growl(.95*AU.att(dP,.12),panTo(m.x,m.z),m.def&&m.def.id);}}
         const alignFloor=m.state==="chase"?.48:m.state==="investigate"?.40:.32;
         const stepSpeed=intendedSpeed*(alignFloor+(1-alignFloor)*align);
         // velocity eases toward the desired heading/speed (accel + decel)
@@ -4958,7 +5575,7 @@ function updateMonsterActor(m,dt,players){
         intendedSpeed=stepSpeed;
         m.stepAcc+=actualDist;
         if(m.stepAcc>1.55+intendedSpeed*.13){m.stepAcc=0;
-          if(dP<32)AU.monsterStep(clamp(1-dP/32,0,1)*.72*((m.def&&m.def.ability==="silent")?.20:1),panTo(m.x,m.z),m.def&&m.def.id);}
+          if(dP<36)AU.monsterStep(.95*AU.att(dP,.20)*((m.def&&m.def.ability==="silent")?.22:1),panTo(m.x,m.z),m.def&&m.def.id);}
       }}else{ // searching / no target: glide to a stop, never freeze mid-stride
       const dk=1-Math.exp(-dt*6);
       m.vx=lerp(m.vx||0,0,dk);m.vz=lerp(m.vz||0,0,dk);
@@ -4993,14 +5610,24 @@ function updateMonsterActor(m,dt,players){
       const dPl=Math.hypot(m.x-pl.x,m.z-pl.z);
       if(pl.ref===G.player&&G.hidden){
         const breaker=m.def&&m.def.ability==="breaker";
-        if(breaker&&dPl<2.35&&(m.state==="chase"||m.state==="investigate"||m.state==="search")){
-          exitHide();AU.doorSlam(panTo(m.x,m.z));
-          toast(t("ashRipped"),3600);
-          if(dPl<1.75){catchPlayer(pl.ref,m);}else monsterHunt(pl.ref,m);
+        if(breaker&&dPl<2.6&&(m.state==="chase"||m.state==="investigate"||m.state==="search")){
+          /* Ash rips hiding places open — with a 0.78 s grab-and-tear
+             windup (sound + toast) so you can bail out and run. */
+          if(m.ripWindup>0){
+            m.ripWindup-=dt;m.reach=1;m.jaw=1;m.attack=1;
+            if(m.ripWindup<=0){
+              m.ripCd=3.2;exitHide();AU.doorSlam(panTo(m.x,m.z));
+              toast(t("ashRipped"),3600);
+              if(dPl<1.75){catchPlayer(pl.ref,m);}else monsterHunt(pl.ref,m);}}
+          else if(m.ripCd<=0&&m.slowTimer<=0){
+            m.ripWindup=.78;m.ripAnimT=1.15;m.reach=1;m.jaw=1;
+            AU.ashRipWarn(panTo(m.x,m.z));
+            toast(t("ashRipWarn"),3000);}
           break;}
         if(!G.hideSaw)continue;
         if(dPl<1.55){exitHide();catchPlayer(pl.ref,m);break;}
         continue;}
+      if(m.ripWindup>0&&pl.ref===G.player)m.ripWindup=0; // you bailed out
       const catchR=diff().catch*.92*(pl.ref.crouch&&pl.noise<.12?.78:1);
       if(dPl<catchR){catchPlayer(pl.ref,m);break;}}
   }else{
@@ -5022,7 +5649,8 @@ function updateMonsterActor(m,dt,players){
     m.moveSpeed=lerp(m.moveSpeed||0,actualSpeed,1-Math.exp(-dt*9));
     const gaitTarget=actualSpeed<.10?0:clamp(.26+actualSpeed*.24,0,1.05);
     m.gaitAmp=lerp(m.gaitAmp||0,gaitTarget,1-Math.exp(-dt*5.5));
-    m.stepLen=clamp(.52+actualSpeed*.19,.52,1.28); // natural stride for speed
+    /* stride character: Crowe/Rook long, Vane/Ash short quick steps */
+    m.stepLen=clamp(.52+actualSpeed*.19,.52,1.28)*((m.def&&m.def.stepMul)||1);
     if(actualDist>.0005)
       m.phase=(m.phase||0)+actualDist/m.stepLen*Math.PI;
   }
@@ -5043,16 +5671,33 @@ function updateMonsterActor(m,dt,players){
   m.attack=lerp(m.attack||0,wantAttack,1-Math.exp(-dt*7));
   m.alert=lerp(m.alert||0,m.state==="chase"?1:
     m.state==="investigate"||m.state==="search"?.62:.16,1-Math.exp(-dt*2.6));
-  m.jaw=lerp(m.jaw||0,m.state==="chase"?.92:m.alert*.38,1-Math.exp(-dt*5));
-  m.reach=lerp(m.reach||0,m.state==="chase"?1:.18,1-Math.exp(-dt*3.4));
-  m.headTilt=lerp(m.headTilt||0,m.listen>.1?.85:m.state==="chase"?.35:.12,1-Math.exp(-dt*3.2));
+  /* per-teacher presentation: Vane cocks her head to listen, Rook
+     barely tilts (he runs), Ash claws, Crowe reaches one arm, Bell
+     keeps one hand on his flask */
+  const abId=m.def?m.def.ability:"";
+  const jawT=m.state==="chase"?(abId==="breaker"?1:abId==="ears"?.72:.92):m.alert*.38;
+  m.jaw=lerp(m.jaw||0,jawT,1-Math.exp(-dt*5));
+  const reachT=m.state==="chase"
+    ?(abId==="lights"?.78:abId==="ears"?.55:abId==="silent"?.62:1):.18;
+  m.reach=lerp(m.reach||0,reachT,1-Math.exp(-dt*3.4));
+  const tiltT=m.listen>.1?(abId==="ears"?1.18:.85)
+    :m.state==="chase"?(abId==="ears"?.95:abId==="runner"?.14:abId==="lights"?.55:.42)
+    :(abId==="ears"?.55:.12);
+  m.headTilt=lerp(m.headTilt||0,tiltT,1-Math.exp(-dt*3.2));
+  const abilityT=abId==="lights"?(m.lightAnimT>0?1:m.attack*.45)
+    :abId==="ears"?clamp(Math.max(m.listen||0,
+        (m.state==="investigate"||m.state==="search")?.85:m.alert*.45),0,1)
+    :abId==="runner"?(m.runSm||0)
+    :abId==="silent"?(m.throwAnimT>0?1:0)
+    :abId==="breaker"?(m.ripAnimT>0?1:m.attack*.8):0;
+  m.abilityAmt=lerp(m.abilityAmt||0,abilityT,1-Math.exp(-dt*8));
   m.listen=Math.max(0,(m.listen||0)-dt*.55);
   m.growlTimer-=dt;
   if(m.growlTimer<=0){m.growlTimer=rand(4.2,9.5);
-    if(dP<34)AU.growl(clamp(1-dP/34,0,1)*.62*((m.def&&m.def.ability==="silent")?.32:1),panTo(m.x,m.z),m.def&&m.def.id);}
+    if(dP<38)AU.growl(.92*AU.att(dP,.15)*((m.def&&m.def.ability==="silent")?.35:1),panTo(m.x,m.z),m.def&&m.def.id);}
   m.breathTimer-=dt;
   if(m.breathTimer<=0){m.breathTimer=m.state==="chase"?.9:1.8;
-    if(dP<17)AU.breath(clamp(1-dP/17,0,1)*.42*((m.def&&m.def.ability==="silent")?.35:1),panTo(m.x,m.z),m.def&&m.def.id);}
+    if(dP<20)AU.breath(.85*AU.att(dP,.30)*((m.def&&m.def.ability==="silent")?.4:1),panTo(m.x,m.z),m.def&&m.def.id);}
 }
 function updateMonsters(dt){
   const p=G.player,monsters=allMonsters();
@@ -5095,16 +5740,27 @@ function updateMonsters(dt){
     const dOp=Math.round((anyChase&&chaseNear<15?
       clamp(1-chaseNear/15,0,1)*(.65+.35*Math.sin(G.time*7))*(silentOnly?.22:1):0)*25)/25;
     if(dOp!==G._dangerOp){G._dangerOp=dOp;danger.style.opacity=dOp;}}
-  /* Crowe, the lights killer: up close he murders your flashlight. */
+  /* Crowe, the lights killer: he raises one arm, your flashlight
+     flickers hard for 0.6 s, then dies. Break range or switch it
+     off yourself during the windup and he wastes the kill. */
   G.lightKillCd=(G.lightKillCd||0)-dt;
   const crowe=monsters.find(m=>m.def&&m.def.ability==="lights");
-  if(crowe&&p.flash&&Math.hypot(crowe.x-p.x,crowe.z-p.z)<15){
-    if(Math.random()<dt*7)G.flicker=.25+Math.random()*.5;
-    if(G.tools)G.tools.flashBattery=Math.max(0,G.tools.flashBattery-dt*2.6);
-    if(G.lightKillCd<=0&&Math.hypot(crowe.x-p.x,crowe.z-p.z)<10.5){
-      G.lightKillCd=8;p.flash=false;$("btnFlash").classList.remove("on");
-      AU.batteryClick();AU.sting();
-      toast(t("croweLight")+t("ab_lights"),3600);}}
+  if(crowe){
+    const dC=Math.hypot(crowe.x-p.x,crowe.z-p.z);
+    if(crowe.lightWindup>0){
+      crowe.lightWindup-=dt;crowe.reach=1;crowe.jaw=Math.max(crowe.jaw,.85);
+      G.flicker=.12+Math.random()*.45;
+      if(!p.flash||dC>13.5||crowe.slowTimer>0){crowe.lightWindup=0;G.lightKillCd=2.5;}
+      else if(crowe.lightWindup<=0){
+        G.lightKillCd=9;p.flash=false;$("btnFlash").classList.remove("on");
+        AU.croweLightKill(panTo(crowe.x,crowe.z));
+        toast(t("croweLight")+t("ab_lights"),3600);}}
+    else if(p.flash&&dC<15){
+      if(Math.random()<dt*7)G.flicker=.25+Math.random()*.5;
+      if(G.tools)G.tools.flashBattery=Math.max(0,G.tools.flashBattery-dt*2.6);
+      if(G.lightKillCd<=0&&dC<10.5&&crowe.slowTimer<=0){
+        crowe.lightWindup=.6;crowe.lightAnimT=.95;
+        AU.croweCharge(panTo(crowe.x,crowe.z));}}}
   G.shake=0; // gameplay camera never auto-turns
 }
 function updateMonster(dt){updateMonsters(dt);} // compatibility alias
@@ -6035,6 +6691,9 @@ function drawHuman(dyn,cfg){
   const phase=cfg.phase||0,amp=clamp(cfg.amp||0,0,1.15),run=clamp(cfg.run||0,0,1);
   const crouch=cfg.crouch||0,reach=cfg.reach||0,attack=cfg.attack||0,seat=cfg.seat||0;
   const hunch=cfg.hunch||0,limp=cfg.limp||0,build=cfg.build||1;
+  /* v1.4.0 per-teacher pose: crowe|vane|rook|bell|ash (students: "").
+     poseAmt = ability animation amount, poseT = its 0..1 progress. */
+  const pose=cfg.pose||"",poseAmt=clamp(cfg.poseAmt||0,0,1),poseT=clamp(cfg.poseT||0,0,1);
   const fr=frameAt(cfg.x,cfg.z,cfg.yaw);
   const fall=cfg.fall||0,cosF=Math.cos(fall),sinF=Math.sin(fall);
   const T=p=>fr.P(p[0],p[1]*cosF-p[2]*sinF,p[1]*sinF+p[2]*cosF);
@@ -6057,22 +6716,36 @@ function drawHuman(dyn,cfg){
   const thighL=.245*u,shankL=.235*u,hipHalf=.058*u,legLen=thighL+shankL;
   const stepLen=cfg.stepLen||clamp(.45+amp*.75,.45,1.3);
   const hipSwing=Math.asin(clamp(stepLen/(2*legLen),0,.80))*(1-crouch*.32);
-  const swayX=(-Math.cos(phase)*.020*amp
+  let swayX=(-Math.cos(phase)*.020*amp
     +idle*Math.sin(now*.00055+seed)*.006)*u*(1-seat); // weight over stance leg
-  const pelvisRoll=Math.cos(phase)*.052*amp*(1-seat)+limp*.05*Math.sin(phase);
+  let pelvisRoll=Math.cos(phase)*.052*amp*(1-seat)+limp*.05*Math.sin(phase);
   const pelvisYaw=Math.sin(phase)*.095*amp*(1-seat);
   const chestYaw=-Math.sin(phase)*.125*amp*(1-seat);
+  let lean=lerp(.05+run*amp*.18+hunch+crouch*.44+reach*.05+attack*.10,.07,seat);
+  /* walk character: Crowe stiff/upright, Vane gliding, Rook driving
+     forward, Bell dragging, Ash wide shuffling sway */
+  if(pose==="crowe"){swayX*=.55;pelvisRoll*=.6;lean-=.045;}
+  else if(pose==="vane"){swayX*=.6;pelvisRoll*=.55;lean-=.03;}
+  else if(pose==="rook"){lean+=run*.17;pelvisRoll*=1.15;}
+  else if(pose==="bell"){pelvisRoll*=1.45;lean+=.05;}
+  else if(pose==="ash"){swayX*=1.85;pelvisRoll*=1.55;lean+=.11;}
   const chestRoll=-pelvisRoll*.62;
-  const lean=lerp(.05+run*amp*.18+hunch+crouch*.44+reach*.05+attack*.10,.07,seat);
   const legFK=(side,hip)=>{
     const ph=phase+(side>0?0:Math.PI),sn=Math.sin(ph),cs=Math.cos(ph);
     const limpF=side<0?1-limp*.85:1;
-    let hipA=hipSwing*limpF*(sn+.10*Math.sin(2*ph))
+    /* leg character per teacher */
+    let hipMul=1,kneeMul=1;
+    if(pose==="crowe"){hipMul=1.04;kneeMul=.68;}            // stiff, long strides
+    else if(pose==="vane"){hipMul=.86;kneeMul=1.22;}        // light toe steps
+    else if(pose==="rook"){hipMul=1.10;kneeMul=1.38;}       // high-knee sprint
+    else if(pose==="bell"){hipMul=side<0?.52:1.02;kneeMul=side<0?.38:1.05;} // dragged leg
+    else if(pose==="ash"){hipMul=.74;kneeMul=.60;}          // short shuffle
+    let hipA=hipSwing*hipMul*limpF*(sn+.10*Math.sin(2*ph))
       +crouch*.82+.02-run*amp*.05;
     hipA=lerp(hipA,1.42,seat); // seated: thigh horizontal
     const swingBell=Math.pow(Math.max(0,cs),1.35);
     const stanceFlex=amp*.17*Math.pow(Math.max(0,Math.sin(ph-2.15)),2);
-    let kneeA=.06+amp*(1.12+.85*run)*limpF*swingBell+stanceFlex+crouch*1.06;
+    let kneeA=.06+amp*(1.12+.85*run)*kneeMul*limpF*swingBell+stanceFlex+crouch*1.06;
     // seated: shank hangs down, feet swing idly now and then
     const legSwing=seat*.20*Math.max(0,Math.sin(now*.0018+seed+side*1.7));
     kneeA=lerp(Math.min(kneeA,2.2),1.46-legSwing,seat);
@@ -6270,15 +6943,53 @@ function drawHuman(dyn,cfg){
     if(seat>0){ // forearms rest on the desk, fingers tapping idly
       const tap=Math.max(0,Math.sin(now*.004+seed+side*2.4))*.05;
       shA=lerp(shA,.84+tap,seat);elbowFlex=lerp(elbowFlex,.40-tap,seat);}
-    // reaching / attacking: both arms come up, grabbing alternately
-    const grab=1.28+attack*.34+Math.sin(phase+side*1.57)*.20*attack;
+    // reaching / attacking: each teacher grabs differently
+    let grab=1.28+attack*.34+Math.sin(phase+side*1.57)*.20*attack;
+    if(pose==="crowe")grab=side>0?2.30:.78;                    // overhead slam arm
+    else if(pose==="vane")grab=1.02+Math.sin(phase+side*1.57)*.14*attack; // low clawing
+    else if(pose==="rook")grab=1.48;                           // both arms drive in
+    else if(pose==="bell")grab=side>0?1.72:.62;                // one-arm grab
+    else if(pose==="ash")grab=1.32+Math.sin(phase+side*1.57)*.48*attack; // alternating rips
     shA=lerp(shA,grab,reachBlend);
     elbowFlex=lerp(elbowFlex,.14+.10*Math.sin(phase+side*1.57)*attack,reachBlend);
+    /* walk/run arm character + ability poses (v1.4.0) */
+    if(pose==="crowe"){
+      if(side<0){shA*=.5;elbowFlex*=.6;}                       // stiff off-arm
+      if(side>0){ // arm raise: he kills your light
+        shA=lerp(shA,2.82,poseAmt);elbowFlex=lerp(elbowFlex,.16,poseAmt);}}
+    else if(pose==="vane"){
+      shA*=.62;elbowFlex=lerp(elbowFlex,.85,.45);              // small, held arms
+      if(side>0){ // hand cupped to her ear, listening
+        shA=lerp(shA,.58,poseAmt);elbowFlex=lerp(elbowFlex,2.58,poseAmt);}}
+    else if(pose==="rook"&&run>.03){ // sprinter arm pump, elbows at 90°
+      const pump=clamp(run,0,1);
+      shA=lerp(shA,.28+Math.sin(phArm)*.98*amp,pump);
+      elbowFlex=lerp(elbowFlex,1.28+Math.sin(phArm-.6)*.34*amp,pump);}
+    else if(pose==="bell"){
+      if(side<0){shA=lerp(shA,.74,.8);elbowFlex=lerp(elbowFlex,1.58,.8);} // cradles flasks
+      else if(poseAmt>0){ // throw: wind back, then whip forward
+        let tSh,tEl;
+        if(poseT<.65){const k=poseT/.65,t2=k*k;
+          tSh=lerp(.55,-.88,t2);tEl=lerp(1.25,2.08,t2);}
+        else{const k=Math.sqrt((poseT-.65)/.35);
+          tSh=lerp(-.88,2.08,k);tEl=lerp(2.08,.22,k);}
+        shA=lerp(shA,tSh,poseAmt);elbowFlex=lerp(elbowFlex,tEl,poseAmt);}
+      else{shA=lerp(shA,.55,.7);elbowFlex=lerp(elbowFlex,1.30,.7);}} // flask held ready
+    else if(pose==="ash"){
+      if(poseAmt>0){ // two-arm rip: claw down alternately, fast
+        const rip=Math.sin(now*.020+side*3.14);
+        shA=lerp(shA,1.55+rip*.62,poseAmt);
+        elbowFlex=lerp(elbowFlex,.55+Math.max(0,-rip)*.7,poseAmt);}
+      else{shA*=1.25;elbowFlex*=.7;}}                          // wide low swing
     const elbow=[shoulder[0]+side*(.021*u+run*.007*u)*(1-reachBlend*.5),
       shoulder[1]-Math.cos(shA)*uaL,shoulder[2]+Math.sin(shA)*uaL];
     const faA=shA+elbowFlex;
     const wrist=[elbow[0]+side*.005*u*(1-reachBlend),
       elbow[1]-Math.cos(faA)*faL,elbow[2]+Math.sin(faA)*faL];
+    if(pose==="vane"&&side>0&&poseAmt>0) // wrist in to the ear
+      wrist[0]=lerp(wrist[0],shoulderX+side*.055*u,poseAmt);
+    if(pose==="bell"&&side<0) // cradling hand toward the chest
+      wrist[0]=lerp(wrist[0],shoulderX-side*.01*u,.55);
     limbMesh(tex.sleeve,T(shoulder),T(elbow),.036*u*build,.028*u,
       "upperArm",tintCloth,segL,D([0,0,1]),.94);
     ballMesh(tex.sleeve,T(elbow),D([1,0,0]),D([0,1,0]),D([0,0,1]),
@@ -6313,6 +7024,13 @@ function drawHuman(dyn,cfg){
       spread:cfg.teacher?attack*.55:run*.22,
       fingerScale:cfg.teacher?1.16:1,
       claw:!!cfg.teacher,seg:8});
+    if(cfg.flask&&side>0){ // Bell's glowing acid flask, in his throwing hand
+      const fc=[wrist[0]+dLocal[0]*.055*u,wrist[1]+dLocal[1]*.055*u+.012*u,
+        wrist[2]+dLocal[2]*.055*u];
+      ballMesh(plain,T(fc),D([1,0,0]),D([0,1,0]),D([0,0,1]),
+        [.030*u,.036*u,.030*u],[.35,2.05,.62],12,9);
+      limbMesh(plain,T(fc),T([fc[0],fc[1]+.052*u,fc[2]]),
+        .013*u,.010*u,"generic",[.55,1.55,.72],8,D([0,0,1]),1);}
     if(isFlashArm){
       const grip=[wrist[0]+dLocal[0]*.045*u,wrist[1]+dLocal[1]*.045*u,
         wrist[2]+dLocal[2]*.045*u];
@@ -6334,11 +7052,18 @@ function drawHuman(dyn,cfg){
     ballMesh(tex.skin,T([headX,neckY+.018*u,spineZ(neckY)+.026*u]),
       D([1,0,0]),D([0,1,0]),D([0,0,1]),[.009*u,.011*u,.008*u],
       tintSkin,8,6);
-  const headYaw=(cfg.headYaw||0)-chestYaw*.55
+  let headYaw=(cfg.headYaw||0)-chestYaw*.55
     +idle*Math.sin(now*.00045+seed)*.07;
-  const headPitch=lean*.30-run*amp*.06+attack*.30+(cfg.headPitch||0)-crouch*.22;
-  const cock=(cfg.cock||0)*.34-chestRoll*.55
+  let headPitch=lean*.30-run*amp*.06+attack*.30+(cfg.headPitch||0)-crouch*.22;
+  let cock=(cfg.cock||0)*.34-chestRoll*.55
     +Math.sin(now*.0017+seed)*.03*(cfg.cock||0);
+  /* head character: Vane ear-cocked, Rook head-down driving, Ash
+     swaying, Bell low, Crowe slow regal tilt */
+  if(pose==="vane"){cock*=1.55;cock+=poseAmt*.22;headPitch-=.07;}
+  else if(pose==="rook"){cock*=.35;headPitch+=run*.20;}
+  else if(pose==="ash"){cock+=Math.sin(now*.0021+seed)*.13;headPitch+=.13;}
+  else if(pose==="bell"){cock*=.7;headPitch+=.11;}
+  else if(pose==="crowe"){cock*=1.25;headPitch-=.03;}
   const ax0=[Math.cos(headYaw),0,-Math.sin(headYaw)];
   const azL=[Math.sin(headYaw)*Math.cos(headPitch),-Math.sin(headPitch),
     Math.cos(headYaw)*Math.cos(headPitch)];
@@ -6526,16 +7251,33 @@ function drawMonster(dyn,m,now){
     seed:53+(m.variant||0)*11});
   const gait=m.gaitAmp!==undefined?m.gaitAmp:
     (m.state==="chase"?.95:m.state==="wander"?.42:.58);
-  const amp=(m.ampSm&&m.ampSm>.001)?m.ampSm:gait; // blended transitions
-  const run=(m.runSm&&m.runSm>.001)?m.runSm:clamp((amp-.55)/.5,0,1);
+  let amp=(m.ampSm&&m.ampSm>.001)?m.ampSm:gait; // blended transitions
+  let run=(m.runSm&&m.runSm>.001)?m.runSm:clamp((amp-.55)/.5,0,1);
+  /* v1.4.0: distinct silhouette per teacher — posture, run blend and
+     ability-pose progress all differ, not just the outfit */
+  const alert=m.alert||0;
+  let hunch=.26+alert*.10+run*.06,poseAmt=m.abilityAmt||0,poseT=0,flask=false;
+  if(def.id==="crowe"){hunch=.15+alert*.07;run*=.55;
+    poseT=m.lightAnimT>0?clamp(1-m.lightAnimT/.95,0,1):0;
+    poseAmt=Math.max(poseAmt,poseT);}
+  else if(def.id==="vane"){hunch=.11+alert*.05;run*=.45;amp*=.92;}
+  else if(def.id==="rook"){hunch=.18+run*.24;
+    if(m.state==="chase")run=Math.max(run,.92);poseAmt=run;}
+  else if(def.id==="bell"){hunch=.33+alert*.08;run*=.5;
+    poseT=m.throwAnimT>0?clamp(1-m.throwAnimT/1.05,0,1):0;
+    poseAmt=m.throwAnimT>0?1:0;
+    flask=!(m.throwAnimT>0&&poseT>.68)&&(m.throwCd||0)<1.2;}
+  else if(def.id==="ash"){hunch=.41+alert*.09;run*=.5;
+    poseT=m.ripAnimT>0?clamp(1-m.ripAnimT/1.15,0,1):0;
+    poseAmt=Math.max(poseAmt,m.ripAnimT>0?1:0);}
   drawHuman(dyn,{
     x:m.x,z:m.z,yaw:m.yaw,H:def.height,build:def.build,
     phase:m.phase||m.anim||0,amp,run,limp:def.limp||0,
-    stepLen:m.stepLen||clamp(.5+amp*.6,.5,1.2),
-    hunch:.26+(m.alert||0)*.10+run*.06,
+    stepLen:m.stepLen||clamp(.5+amp*.6,.5,1.2)*(def.stepMul||1),
+    hunch,pose:def.id,poseAmt,poseT,flask,
     reach:m.reach||0,attack:m.attack||0,jaw:m.jaw||0,
     headYaw:m.headYaw||0,cock:m.headTilt||0,
-    headPitch:(m.alert||0)*.06,
+    headPitch:alert*.06,
     hairStyle:def.hairStyle,tex,teacher:true,prop:def.prop,
     tie:def.prop==="whistle"?null:def.tie,accent:def.accent,
     skirt:def.prop==="glasses",
@@ -6624,6 +7366,27 @@ function drawToolsWorld(dyn,now){
         .85,.62,.85,0,[.42*k+.12,.44*k+.12,.46*k+.12]);}}
   for(const tr of G.traps||[]){
     if(tr.armed)drawToolModel(dyn,"trap",tr.x,.14,tr.z,now*.0002,now);}
+  /* Bell's flasks in flight: bright green, spinning, with a trail —
+     you must SEE it coming to dodge it */
+  for(const pr of G.projectiles||[]){
+    const pulse=.85+.3*Math.sin(now*.03+pr.spin*3);
+    rigBall(dyn.plain,[pr.x,pr.y,pr.z],.085*pulse,.105*pulse,.085*pulse,
+      pr.spin,[.38,2.25,.66]);
+    rigBall(dyn.plain,[pr.x,pr.y+.10,pr.z],.038,.055,.038,pr.spin,[.62,1.85,.80]);
+    for(let i=1;i<=3;i++){
+      const bx=pr.x-pr.vx*.035*i,by=pr.y-pr.vy*.035*i,bz=pr.z-pr.vz*.035*i;
+      const s=.055-i*.012;
+      rigBall(dyn.plain,[bx,by,bz],s,s,s,0,[.16,.85-i*.18,.30]);}
+    if(dyn.soft)quad(dyn.soft,[pr.x-.55,.03,pr.z+.55],[pr.x+.55,.03,pr.z+.55],
+      [pr.x+.55,.03,pr.z-.55],[pr.x-.55,.03,pr.z-.55],1,1,[.10,.55,.18]);}
+  for(const sp of G.splashes||[]){
+    const k=clamp(sp.t/.85,0,1),r=(1-k)*.75+.18;
+    for(let i=0;i<6;i++){const a=i*1.05+sp.x;
+      rigBall(dyn.plain,[sp.x+Math.sin(a)*r,sp.y+.10*k,sp.z+Math.cos(a)*r],
+        .09*k+.03,.07*k+.02,.09*k+.03,0,[.30*k+.05,1.5*k+.1,.45*k+.05]);}
+    if(dyn.soft)quad(dyn.soft,[sp.x-r-.3,.032,sp.z+r+.3],[sp.x+r+.3,.032,sp.z+r+.3],
+      [sp.x+r+.3,.032,sp.z-r-.3],[sp.x-r-.3,.032,sp.z-r-.3],1,1,
+      [.12*k,.65*k,.20*k]);}
   for(const f of G.flares||[]){
     drawToolModel(dyn,"flare",f.x,.09,f.z,.7,now);
     const flick=.82+Math.sin(now*.031+f.x)*.18;
@@ -7154,6 +7917,7 @@ function loop(now){requestAnimationFrame(loop);
     antiCheatTick(dt);
     interpActors(dt);
     updateTools(dt);
+    updateProjectiles(dt);
     ambEventT-=dt;
     if(ambEventT<=0){ambEventT=rand(6,15);
       const pan=rand(-1,1),r=Math.random();
@@ -7203,6 +7967,50 @@ const ACHIEVEMENTS=[
  {id:"coop",name:"Strength in Numbers",desc:"Play multiplayer."},
  {id:"clues",name:"Every Corner Remembers",desc:"Find all six clues."},
  {id:"nightmare",name:"Nightmare Graduate",desc:"Escape on Nightmare."}];
+/* Unique medal artwork per achievement (hand-drawn SVG, no emoji).
+   Shown full-colour in the list + unlock toast; locked = grayscale
+   under a lock badge. */
+const ACH_ICONS={
+ first_steps:{c:["#ffd166","#b35c12"],art:
+  '<rect x="17" y="6" width="15" height="31" rx="2" fill="#5b3410"/><rect x="20" y="9" width="9" height="25" rx="1.5" fill="#ffe9b0"/><circle cx="27.5" cy="22" r="1.8" fill="#5b3410"/><ellipse cx="13" cy="34" rx="2.6" ry="4.2" fill="#fff3d6" transform="rotate(-18 13 34)"/><ellipse cx="9" cy="25" rx="2.3" ry="3.7" fill="#fff3d6" opacity=".75" transform="rotate(-18 9 25)"/><path d="M14 42h22" stroke="#5b3410" stroke-width="2.6" stroke-linecap="round"/>'},
+ notebook:{c:["#7dd3fc","#1d4ed8"],art:
+  '<rect x="13" y="8" width="23" height="32" rx="3" fill="#f4efe2" transform="rotate(-5 24 24)"/><rect x="13" y="8" width="6" height="32" rx="3" fill="#1e3a5f" transform="rotate(-5 24 24)"/><path d="M22 15h10M22 20h10M22 25h7" stroke="#7a8aa0" stroke-width="2.2" stroke-linecap="round"/><path d="M24 34c3-3.4 8-3.4 11 0-3 3.4-8 3.4-11 0z" fill="none" stroke="#b91c1c" stroke-width="2.2"/><circle cx="29.5" cy="34" r="2" fill="#b91c1c"/>'},
+ batteries:{c:["#fde047","#ca8a04"],art:
+  '<rect x="10" y="15" width="11" height="24" rx="2.5" fill="#27303a"/><rect x="13.5" y="11" width="4" height="4" rx="1" fill="#cbd5e1"/><rect x="12" y="26" width="7" height="10" fill="#facc15"/><rect x="27" y="15" width="11" height="24" rx="2.5" fill="#27303a"/><rect x="30.5" y="11" width="4" height="4" rx="1" fill="#cbd5e1"/><rect x="29" y="21" width="7" height="15" fill="#4ade80"/><path d="M25 6 19 20h5l-3 10 9-15h-5.5z" fill="#fff7cc" stroke="#92400e" stroke-width="1.4" stroke-linejoin="round"/>'},
+ fuse:{c:["#fca5a5","#b91c1c"],art:
+  '<rect x="9" y="19" width="30" height="11" rx="5.5" fill="#e7e5e4"/><rect x="9" y="19" width="7" height="11" fill="#78716c"/><rect x="32" y="19" width="7" height="11" fill="#78716c"/><path d="M19 24.5h10" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/><path d="M24 7v6M15 10l3.5 5M33 10l-3.5 5M24 36v6M15 39l3.5-5M33 39l-3.5-5" stroke="#ffe9b0" stroke-width="2.6" stroke-linecap="round"/>'},
+ generator:{c:["#86efac","#15803d"],art:
+  '<rect x="8" y="14" width="32" height="24" rx="3.5" fill="#1f2937"/><rect x="11" y="17" width="15" height="18" rx="2" fill="#374151"/><path d="M13.5 21h10M13.5 25h10M13.5 29h10M13.5 33h10" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/><circle cx="33.5" cy="21.5" r="3.6" fill="#f8fafc"/><path d="M33.5 21.5 35.8 19.4" stroke="#b91c1c" stroke-width="1.8" stroke-linecap="round"/><path d="M34 27 30.5 34h3.4L31.5 41l6.5-8.5h-3.6z" fill="#fde047"/>'},
+ valve:{c:["#67e8f9","#0e7490"],art:
+  '<path d="M8 40h32" stroke="#164e63" stroke-width="5" stroke-linecap="round"/><path d="M24 40V29" stroke="#164e63" stroke-width="5"/><circle cx="24" cy="19" r="11" fill="none" stroke="#f0fdff" stroke-width="4"/><path d="M24 8v22M13 19h22M16.2 11.2l15.6 15.6M31.8 11.2 16.2 26.8" stroke="#f0fdff" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="19" r="3.4" fill="#164e63"/><path d="M38 8c2.4 3.2 3.6 5.3 3.6 7.2a3.6 3.6 0 1 1-7.2 0C34.4 13.3 35.6 11.2 38 8z" fill="#bae6fd"/>'},
+ keycard:{c:["#f9a8d4","#be185d"],art:
+  '<rect x="7" y="13" width="34" height="23" rx="3.5" fill="#fdf2f8" transform="rotate(-6 24 24)"/><rect x="7" y="17.5" width="34" height="5.5" fill="#831843" transform="rotate(-6 24 24)"/><rect x="11" y="27" width="9" height="7" rx="1.6" fill="#f59e0b" transform="rotate(-6 24 24)"/><circle cx="32" cy="29" r="3.4" fill="#831843"/><path d="M32 31.5v4.2" stroke="#831843" stroke-width="2.6" stroke-linecap="round"/>'},
+ carry:{c:["#fdba74","#c2410c"],art:
+  '<path d="M13 38 33 13" stroke="#e7e5e4" stroke-width="5.5" stroke-linecap="round"/><path d="M33 13l6.5-2.5-1 6.8" fill="none" stroke="#e7e5e4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 38l-4.5 3.5" stroke="#e7e5e4" stroke-width="5.5" stroke-linecap="round"/><path d="M17 33l4 4M21 28.5l4 4" stroke="#9a3412" stroke-width="2.4" stroke-linecap="round"/>'},
+ escape:{c:["#a7f3d0","#047857"],art:
+  '<rect x="10" y="7" width="17" height="34" rx="2" fill="#064e3b"/><path d="M27 7l11 5v29l-11-3z" fill="#ecfdf5"/><circle cx="34" cy="24" r="1.9" fill="#064e3b"/><path d="M13 24h9M18.5 19.5 23 24l-4.5 4.5" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 43h32" stroke="#064e3b" stroke-width="2.6" stroke-linecap="round"/>'},
+ silent:{c:["#c4b5fd","#6d28d9"],art:
+  '<path d="M10 19h7l10-8v26L17 29h-7z" fill="#f5f3ff"/><path d="M32 17c3.4 3.8 3.4 10.2 0 14M36.5 13.5c5.6 6.2 5.6 14.8 0 21" fill="none" stroke="#ddd6fe" stroke-width="3" stroke-linecap="round" opacity=".65"/><path d="M12 38 38 10" stroke="#f43f5e" stroke-width="4.6" stroke-linecap="round"/>'},
+ chase:{c:["#fca5a5","#991b1b"],art:
+  '<path d="M6 15h15M4 24h17M7 33h13" stroke="#fecaca" stroke-width="3.4" stroke-linecap="round" opacity=".8"/><path d="M28 8c2 9 .6 19-4.5 28M36.5 9.5c1.6 8.4.2 17.6-4.8 26M44 12c1 7.4-.8 15.4-5.4 22.5" fill="none" stroke="#fff1f2" stroke-width="4.2" stroke-linecap="round"/>'},
+ coop:{c:["#93c5fd","#1d4ed8"],art:
+  '<circle cx="17" cy="17" r="6.5" fill="#eff6ff"/><path d="M6.5 40c1.2-7.5 5.4-11 10.5-11s9.3 3.5 10.5 11z" fill="#eff6ff"/><circle cx="32" cy="15" r="5.6" fill="#fde047"/><path d="M23.5 40c.8-6.6 4-9.8 8.5-9.8s7.7 3.2 8.5 9.8z" fill="#fde047"/>'},
+ clues:{c:["#fde68a","#b45309"],art:
+  '<rect x="11" y="8" width="21" height="30" rx="2.5" fill="#fffbeb" transform="rotate(-4 21 23)"/><path d="M16 15h11M16 20h11M16 25h7" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/><circle cx="15.5" cy="32" r="1.7" fill="#b91c1c"/><circle cx="21" cy="32" r="1.7" fill="#b91c1c"/><circle cx="26.5" cy="32" r="1.7" fill="#b91c1c"/><circle cx="31" cy="29" r="8" fill="rgba(186,230,253,.45)" stroke="#78350f" stroke-width="3.4"/><path d="M37 35.5 43 42" stroke="#78350f" stroke-width="4.6" stroke-linecap="round"/>'},
+ nightmare:{c:["#a5b4fc","#312e81"],art:
+  '<path d="M33 7a15 15 0 1 0 8 24A17.5 17.5 0 0 1 33 7z" fill="#e0e7ff"/><path d="M8 30 24 23l16 7-16 7z" fill="#facc15"/><path d="M15.5 33.5V40c0 2.6 17 2.6 17 0v-6.5l-8.5 3.7z" fill="#1e1b4b"/><path d="M40 30v9" stroke="#facc15" stroke-width="2.6" stroke-linecap="round"/><circle cx="40" cy="41.5" r="2.2" fill="#facc15"/><path d="M13 10l1.2 3 3 1.2-3 1.2L13 18.4l-1.2-3-3-1.2 3-1.2z" fill="#fff7cc"/>'}};
+let achIconUid=0;
+function achIconSVG(id){
+  const ic=ACH_ICONS[id]||ACH_ICONS.first_steps,uid="achg"+(++achIconUid);
+  return '<svg viewBox="0 0 48 48" role="img" aria-hidden="true">'+
+    '<defs><radialGradient id="'+uid+'" cx="35%" cy="28%" r="85%">'+
+    '<stop offset="0%" stop-color="'+ic.c[0]+'"/><stop offset="100%" stop-color="'+ic.c[1]+'"/>'+
+    '</radialGradient></defs>'+
+    '<circle cx="24" cy="24" r="22.5" fill="url(#'+uid+')"/>'+
+    '<circle cx="24" cy="24" r="22.5" fill="none" stroke="rgba(255,233,176,.85)" stroke-width="2"/>'+
+    '<circle cx="24" cy="24" r="19" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.6"/>'+
+    ic.art+'</svg>';}
+const ACH_LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="#e8e6df" stroke-width="2.4" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="#e8e6df" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>';
 let wasChased=false;
 /* ---------------- PERSISTENT SAVE (localStorage) ----------------
    One versioned key holds the whole profile: name, skin, difficulty,
@@ -7306,6 +8114,10 @@ function applySaveToMenu(){
      stutter cause on integrated GPUs). One-time switch to the
      auto-detected quality; any later manual choice is respected. */
   if(!(SAVE.perfV>=2)){SAVE.quality=autoQualityDefault();SAVE.perfV=2;persistSave(true);}
+  /* v1.4.1: phones now default to Low. One-time switch for touch devices
+     only (desktop choices untouched); manual changes after this stick. */
+  if(!(SAVE.perfV>=3)){if(coarseMQ.matches)SAVE.quality="performance";
+    SAVE.perfV=3;persistSave(true);}
   SETTINGS.difficulty=SAVE.difficulty;SETTINGS.quality=SAVE.quality;
   syncFpsBtn();
   SETTINGS.sensitivity=SAVE.sensitivity;SETTINGS.smoothing=SAVE.smoothing;
@@ -7336,6 +8148,10 @@ function showAchievement(a){
     if(!cur){achShowing=false;return;}
     window.__achCur=cur;
     $("achKicker").textContent=t("achUnlocked");
+    const iconBox=$("achIconBox");
+    if(iconBox){iconBox.innerHTML=achIconSVG(cur.id);
+      iconBox.style.animation="none";void iconBox.offsetWidth;
+      iconBox.style.animation="";}
     $("achName").textContent=t("ach_"+cur.id+"_name");$("achDesc").textContent=t("ach_"+cur.id+"_desc");
     const el=$("achToast");el.classList.remove("hide","show");
     void el.offsetWidth;el.classList.add("show");
@@ -7685,8 +8501,10 @@ $("infoClose").addEventListener("click",()=>{AU.click();$("infoOverlay").classLi
 $("howBtn").addEventListener("click",()=>showInfo(t("how"),t("howBody")));
 $("creditsBtn").addEventListener("click",()=>showInfo(t("credits"),t("creditsBody")));
 $("achievementsBtn").addEventListener("click",()=>{
-  const rows=ACHIEVEMENTS.map(a=>`<div class="checkItem ${SAVE.achievements[a.id]?"done":""}">
-    <i>${SAVE.achievements[a.id]?"&#10003;":"?"}</i><div><b>${t("ach_"+a.id+"_name")}</b><br>${t("ach_"+a.id+"_desc")}</div></div>`).join("");
+  const rows=ACHIEVEMENTS.map(a=>{const done=!!SAVE.achievements[a.id];
+    return `<div class="checkItem achRow ${done?"done":""}">
+    <div class="achMedal ${done?"":"locked"}">${achIconSVG(a.id)}${done?"":`<span class="achLock">${ACH_LOCK_SVG}</span>`}</div>
+    <div><b>${t("ach_"+a.id+"_name")}</b><br>${t("ach_"+a.id+"_desc")}</div></div>`;}).join("");
   showInfo(t("achievements"),rows+`<p>${t("achStats",{time:fmtTime(SAVE.stats.playtime),esc:SAVE.stats.escapes,dea:SAVE.stats.deaths,best:fmtTime(SAVE.stats.bestTime)})}</p>`);});
 $("resetSaveBtn").addEventListener("click",()=>{
   showInfo(t("resetSave"),`<p>${t("resetBody")}</p>
@@ -7695,7 +8513,7 @@ $("resetSaveBtn").addEventListener("click",()=>{
     saveSuspended++;
     SAVE.name="Student";SAVE.skin=0;SAVE.volume=.85;SAVE.mic=false;SAVE.voice=true;SAVE.music=true;
     SAVE.sensitivity=1;SAVE.smoothing=.65;SAVE.difficulty="normal";
-    SAVE.quality=autoQualityDefault();SAVE.perfV=2;SAVE.showFps=true;
+    SAVE.quality=autoQualityDefault();SAVE.perfV=3;SAVE.showFps=true;
     SAVE.checkpoint=null;SAVE.chapters={};SAVE.achievements={};SAVE.stats=freshStats();
     SAVE.support={deviceId:"",tickets:[],queue:[],activeId:""};
     G.deaths=0;if(MIC.on)disableMic();
@@ -8515,7 +9333,7 @@ $("againBtn").addEventListener("click",()=>{AU.click();
     resetTouchInput();syncTouchControls();lockPointer();
     toast(t("slippedBack"),4200);return;}
   startGame({intro:false});netBroadcast({t:"restart"});});
-function toLobby(){AU.click();VOICE.stop();releasePointer();stopSpectateUI();leaveNet();G.mode="lobby";G.monster=null;G.monsters=[];G.decoys=[];G.flares=[];G.remotes={};G.cine=null;
+function toLobby(){AU.click();VOICE.stop();releasePointer();stopSpectateUI();leaveNet();G.mode="lobby";G.monster=null;G.monsters=[];G.decoys=[];G.flares=[];G.projectiles=[];G.splashes=[];G.remotes={};G.cine=null;
   $("pause").classList.add("hidden");$("endScreen").classList.add("hidden");
   $("journalOverlay").classList.add("hidden");$("cinematic").classList.add("hidden");
   $("hud").classList.add("hidden");resetTouchInput();syncTouchControls();
@@ -8883,6 +9701,7 @@ function showFlow(name){
   $("joinFlow").classList.toggle("hidden",lobbyFlow!=="join");
   $("roomPanel").classList.toggle("hidden",lobbyFlow!=="room");
   if(lobbyFlow==="join")startPublicBrowser();
+  const pane=$("paneLobby");if(pane)pane.scrollTop=0;
   if(typeof fitPanel==="function")requestAnimationFrame(fitPanel);}
 function setupMenuTabs(){
   const panel=document.querySelector(".panel");
@@ -8921,9 +9740,15 @@ function setupMenuTabs(){
       ["Lobby","Student","Settings"].forEach(n=>
         $("pane"+n).classList.toggle("on",
           n.toLowerCase()===b.dataset.tab));
+      /* the LOBBY tab always lands on the main choices, not a stale
+         create/join flow left open behind another tab */
+      if(b.dataset.tab==="lobby"&&!LOBBY.inRoom)showFlow("main");
+      const pane=document.querySelector(".tabPane.on");
+      if(pane)pane.scrollTop=0;
       fitPanel();}));
   $("bigCreate").addEventListener("click",()=>{AU.init();AU.click();showFlow("create");
-    setTimeout(()=>$("createCodeIn").focus(),60);});
+    /* no auto-focus on touch: the keyboard would cover the whole flow */
+    if(!isTouchUI())setTimeout(()=>$("createCodeIn").focus(),60);});
   $("bigJoin").addEventListener("click",()=>{AU.init();AU.click();showFlow("join");});
   $("createBack").addEventListener("click",()=>{AU.click();showFlow("main");});
   $("joinBack").addEventListener("click",()=>{AU.click();showFlow("main");});
@@ -8940,6 +9765,9 @@ function fitPanel(){
   if(!panel||G.mode!=="lobby")return;
   document.documentElement.style.setProperty("--panelZoom",1);
   panel.style.zoom=1;
+  /* Phones (and short windows): never zoom the menu down — tap targets
+     stay full size and the active tab pane scrolls instead (CSS). */
+  if(innerWidth<=960||innerHeight<=560)return;
   const avail=innerWidth<=900?innerHeight-118:innerHeight-36;
   let content=30;
   for(const el of panel.children){
@@ -9156,6 +9984,9 @@ function guestOnData(d){if(!d||!d.t)return;
         m.phase=md.phase||m.phase;m.alert=md.alert||0;m.jaw=md.jaw||0;
         m.reach=md.reach||0;m.headTilt=md.headTilt||0;m.headYaw=md.headYaw||0;
         m.attack=md.attack||0;m.netGait=md.gaitAmp||0;
+        m.throwAnimT=md.throwAnimT||0;m.ripAnimT=md.ripAnimT||0;
+        m.lightAnimT=md.lightAnimT||0;m.abilityAmt=md.abilityAmt||0;
+        m.throwCd=md.throwCd||0;
         m.netPhase=md.phase;m.netSpeed=md.moveSpeed||0;});
       G.monster=G.monsters[0];
     }else if(G.monster){G.monster.x=d.mx;G.monster.z=d.mz;
@@ -9194,6 +10025,12 @@ function guestOnData(d){if(!d||!d.t)return;
     AU.flareIgnite(panTo(d.x,d.z));}
   else if(d.t==="smokeFx"){G.smokes=G.smokes||[];G.smokes.push({x:d.x,z:d.z,t:6});}
   else if(d.t==="trapFx"){G.traps=G.traps||[];G.traps.push({x:d.x,z:d.z,t:90,armed:true});}
+  else if(d.t==="flaskFx"&&[d.x,d.y,d.z,d.vx,d.vy,d.vz].every(Number.isFinite)){
+    G.projectiles=G.projectiles||[];
+    G.projectiles.push({x:d.x,y:d.y,z:d.z,vx:d.vx,vy:d.vy,vz:d.vz,
+      t:0,life:3.2,spin:0,dead:false});
+    AU.bellThrow(panTo(d.x,d.z));}
+  else if(d.t==="bellHit"){applyBellHitLocal();}
   else if(d.t==="toolTaken"){const pk=(G.toolPickups||[]).find(o=>o.id===d.id);
     if(pk)pk.taken=true;}
   else if(d.t==="cacheOpened"){const c=(G.caches||[]).find(o=>o.id===d.id);
@@ -9221,7 +10058,10 @@ function netTick(dt){if(!G.net)return;netTimer-=dt;if(netTimer>0)return;netTimer
       players.push({id,name:r.name,skin:r.skin,x:r.x,z:r.z,yaw:r.yaw,crouch:r.crouch,dead:!!r.dead,ready:r.ready!==false});}
     const monsters=allMonsters().map(o=>({x:o.x,z:o.z,yaw:o.yaw,state:o.state,phase:o.phase,
       alert:o.alert,jaw:o.jaw,reach:o.reach,headTilt:o.headTilt,headYaw:o.headYaw,
-      attack:o.attack,gaitAmp:o.gaitAmp,moveSpeed:o.moveSpeed||0}));
+      attack:o.attack,gaitAmp:o.gaitAmp,moveSpeed:o.moveSpeed||0,
+      throwAnimT:o.throwAnimT||0,ripAnimT:o.ripAnimT||0,
+      lightAnimT:o.lightAnimT||0,abilityAmt:o.abilityAmt||0,
+      throwCd:o.throwCd||0}));
     netBroadcast({t:"snap",mx:m.x,mz:m.z,myaw:m.yaw,mstate:m.state,mphase:m.phase,
       malert:m.alert,mjaw:m.jaw,mreach:m.reach,mtilt:m.headTilt,monsters,players});}
   else netSend({t:"pos",x:p.x,z:p.z,yaw:p.yaw,noise:p.noise,crouch:p.crouch,ready:G.ready&&G.mode==="playing"});}
@@ -9257,7 +10097,10 @@ window.ACCD_DEBUG={cover:()=>{document.querySelectorAll("body>*:not(#gl)").forEa
   monster:G.monster?{x:G.monster.x,z:G.monster.z,state:G.monster.state,name:G.monster.name}:null,
   monsters:allMonsters().map(m=>({name:m.name,zone:m.zone,x:+m.x.toFixed(2),z:+m.z.toFixed(2),
     state:m.state,gaitAmp:+(m.gaitAmp||0).toFixed(3),moveSpeed:+(m.moveSpeed||0).toFixed(3),
+    chaseSpeed:+monsterStateSpeed(m,"chase").toFixed(2),
+    ability:m.def?m.def.ability:null,abilityAmt:+(m.abilityAmt||0).toFixed(2),
     stuckCount:m.stuckCount||0,pathPoints:m.path?m.path.length:0})),
+  projectiles:(G.projectiles||[]).length,version:VERSION,
   tools:G.tools?{selected:selectedTool().id,counts:Object.assign({},G.tools.counts),
     flashBattery:Math.round(G.tools.flashBattery),flashLevel:G.tools.flashLevel,
     pickupsLeft:(G.toolPickups||[]).filter(pk=>!pk.taken).length,

@@ -33,6 +33,10 @@
   #hurt{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;
     background:radial-gradient(ellipse at center,transparent 28%,rgba(170,0,18,.72) 100%)}
   #flashWhite{position:fixed;inset:0;background:#dfe9ef;opacity:0;pointer-events:none;z-index:4}
+  #fpsMeter{position:fixed;left:10px;bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:7;pointer-events:none;font:700 11px/1.5 ui-monospace,Consolas,monospace;letter-spacing:1px;
+    color:rgba(190,255,205,.85);text-shadow:0 1px 4px #000;opacity:.75}
+  body.low-fx .toolSlot,body.low-fx .panel{backdrop-filter:none!important}
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s;z-index:8}
 
   /* ---------- TITLE ---------- */
@@ -959,6 +963,7 @@
 <body>
 <canvas id="gl"></canvas>
 <div id="vignette"></div><div id="grain"></div><div id="hurt"></div><div id="flashWhite"></div>
+<div id="fpsMeter" aria-hidden="true"></div>
 
 <div id="hud" class="hidden">
   <div id="compassWrap"><canvas id="compass" width="920" height="72"></canvas></div>
@@ -1221,10 +1226,13 @@
         <div>
           <label class="lbl" data-i18n="graphics">GRAPHICS</label>
           <div class="segmented" id="qualitySeg" style="grid-template-columns:1fr 1fr 1fr">
-            <button class="seg sel" data-i18n="gfxCine" data-quality="cinematic">CINE</button>
-            <button class="seg" data-i18n="gfxBal" data-quality="balanced">BAL.</button>
-            <button class="seg" data-i18n="gfxFast" data-quality="performance">FAST</button>
+            <button class="seg" data-i18n="gfxCine" data-quality="cinematic">HIGH</button>
+            <button class="seg sel" data-i18n="gfxBal" data-quality="balanced">MEDIUM</button>
+            <button class="seg" data-i18n="gfxFast" data-quality="performance">LOW</button>
           </div>
+          <button class="toggle on" id="fpsBtn" type="button" style="margin-top:9px;min-height:42px">
+            <span data-i18n="fpsToggle">FPS counter</span><span class="st" id="fpsState">ON</span>
+          </button>
         </div>
         <div>
           <label class="lbl" for="sens" data-i18n="sens">LOOK SENSITIVITY</label>
@@ -1436,7 +1444,7 @@ const $=id=>document.getElementById(id);
 /* ACCD version. Bump VERSION on EVERY build and publish, next to ACCD.html
    on GitHub Pages, a version.json like {"version":"1.2.0"} with the same
    string — installed copies compare it on launch and self-update. */
-const VERSION="1.2.0";
+const VERSION="1.3.0";
 (function autoUpdate(){
   try{
     if(!navigator.onLine)return;
@@ -1468,7 +1476,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const dist2=(x1,z1,x2,z2)=>{const dx=x2-x1,dz=z2-z1;return dx*dx+dz*dz};
 const rand=(a,b)=>a+Math.random()*(b-a);
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const SETTINGS={difficulty:"normal",quality:"cinematic",sensitivity:1,smoothing:.65};
+const SETTINGS={difficulty:"normal",quality:"balanced",sensitivity:1,smoothing:.65};
 const DIFFS={
  story:{label:"Story",speed:.82,hear:.78,catch:.95,stamina:.72,lose:4.2,timer:95,hold:.8,batteries:2},
  normal:{label:"Normal",speed:1,hear:1,catch:1.18,stamina:1,lose:6,timer:75,hold:1,batteries:2},
@@ -1548,7 +1556,7 @@ en:{studio:"Ashford High · 11:47 PM",kicker:"HE CANNOT SEE YOU",
  ab_silent:"SILENT STALKER — you will barely hear him coming",
  ab_breaker:"LOCKER BREAKER — she rips hiding places open",
  skin_varsity:"Varsity",skin_teal:"Teal",skin_navy:"Navy",skin_shadow:"Shadow",skin_forest:"Forest",skin_sunset:"Sunset",
- beat1:"<b>Stay quiet.</b> Sprinting carries through walls. Crouching barely whispers.",beat2:"<b>Restore the school.</b> Batteries, fuse, generator, cooling valve, keycard, crowbar — then run.",beat3:"<b>Use your tools.</b> Decoys, flares, smoke bombs, sticky traps and lockpicks can buy you a corridor. Hide in lockers, under desks, in vents.",beat4:"<b>Survive together.</b> Bring up to four friends into the same nightmare.",toolFlash:"FLASHLIGHT",toolDecoy:"DECOY",toolFlare:"FLARE",toolPick:"LOCKPICK",toolBatt:"BATTERY",toolDrink:"ENERGY DRINK",toolSmoke:"SMOKE BOMB",toolTrap:"STICKY TRAP",soundState:"Sound starts on your first tap. You will hear him before he hears you.",soundOn:"Sound is ON — theme song, rain, footsteps and all five teachers are live. Headphones strongly recommended.",micNote:"Optional. Turn it on and speak — the bar must jump. If the microphone is blocked or unavailable, the game still works — Crowe hears your footsteps, sprinting and doors.",gfxCine:"CINE",gfxBal:"BAL.",gfxFast:"FAST",onWord:"ON",offWord:"OFF",saveNote:"No login. No account. Solo is fully offline; co-op needs internet only to connect the room. Your name, character, language, settings, achievements and checkpoint save automatically on this device.",
+ beat1:"<b>Stay quiet.</b> Sprinting carries through walls. Crouching barely whispers.",beat2:"<b>Restore the school.</b> Batteries, fuse, generator, cooling valve, keycard, crowbar — then run.",beat3:"<b>Use your tools.</b> Decoys, flares, smoke bombs, sticky traps and lockpicks can buy you a corridor. Hide in lockers, under desks, in vents.",beat4:"<b>Survive together.</b> Bring up to four friends into the same nightmare.",toolFlash:"FLASHLIGHT",toolDecoy:"DECOY",toolFlare:"FLARE",toolPick:"LOCKPICK",toolBatt:"BATTERY",toolDrink:"ENERGY DRINK",toolSmoke:"SMOKE BOMB",toolTrap:"STICKY TRAP",soundState:"Sound starts on your first tap. You will hear him before he hears you.",soundOn:"Sound is ON — theme song, rain, footsteps and all five teachers are live. Headphones strongly recommended.",micNote:"Optional. Turn it on and speak — the bar must jump. If the microphone is blocked or unavailable, the game still works — Crowe hears your footsteps, sprinting and doors.",gfxCine:"HIGH",gfxBal:"MEDIUM",gfxFast:"LOW",fpsToggle:"FPS counter",onWord:"ON",offWord:"OFF",saveNote:"No login. No account. Solo is fully offline; co-op needs internet only to connect the room. Your name, character, language, settings, achievements and checkpoint save automatically on this device.",
  saveOff:"Saving is unavailable in this browser session — your progress will not be kept after you close the game."},
 ar:{studio:"مدرسة آشفورد · ١١:٤٧ مساءً",kicker:"هو لا يراك",
  titleSub:"خمسة معلمين عميان يجوبون مدرسة آشفورد. المدرسة ليست صامتة.<br>كل نَفَس يفضحك.",
@@ -1620,7 +1628,7 @@ ar:{studio:"مدرسة آشفورد · ١١:٤٧ مساءً",kicker:"هو لا �
  ab_silent:"مطارد صامت — بالكاد تسمعه وهو يقترب",
  ab_breaker:"كسّارة الدواليب — تفتح أماكن الاختباء بالقوة",
  skin_varsity:"الجامعي",skin_teal:"الفيروزي",skin_navy:"الكحلي",skin_shadow:"الظل",skin_forest:"الغابة",skin_sunset:"الغروب",
- beat1:"<b>ابقَ هادئًا.</b> الركض يصل عبر الجدران. الانحناء بالكاد يُسمع.",beat2:"<b>أعد تشغيل المدرسة.</b> بطاريات، فيوز، مولد، صمام تبريد، بطاقة دخول، عتلة — ثم اهرب.",beat3:"<b>استخدم أدواتك.</b> الخدع والمشاعل وقنابل الدخان والفخاخ اللاصقة وأدوات فتح الأقفال قد تنقذك. اختبئ في الدواليب وتحت الطاولات وداخل الفتحات.",beat4:"<b>انجوا معًا.</b> ادعُ حتى أربعة أصدقاء إلى نفس الكابوس.",toolFlash:"كشاف",toolDecoy:"خدعة صوتية",toolFlare:"مشعل",toolPick:"فتّاحة أقفال",toolBatt:"بطارية",toolDrink:"مشروب طاقة",toolSmoke:"قنبلة دخان",toolTrap:"فخ لاصق",soundState:"يبدأ الصوت مع أول لمسة. ستسمعه قبل أن يسمعك.",soundOn:"الصوت يعمل — الأغنية والمطر والخطوات والمعلمون الخمسة مباشرة. يُنصح بشدة بالسماعات.",micNote:"اختياري. شغّله وتكلّم — يجب أن يقفز الشريط. إذا كان الميكروفون محظورًا أو غير متاح، اللعبة تعمل — كرو يسمع خطواتك وركضك والأبواب.",gfxCine:"سينمائي",gfxBal:"متوازن",gfxFast:"سريع",onWord:"يعمل",offWord:"مغلق",saveNote:"بدون تسجيل دخول وبدون حساب. الفردي يعمل دون إنترنت بالكامل؛ الجماعي يحتاج إنترنت فقط لربط الروم. اسمك وشخصيتك ولغتك وإعداداتك وإنجازاتك ونقطة حفظك تُحفظ تلقائيًا على هذا الجهاز.",
+ beat1:"<b>ابقَ هادئًا.</b> الركض يصل عبر الجدران. الانحناء بالكاد يُسمع.",beat2:"<b>أعد تشغيل المدرسة.</b> بطاريات، فيوز، مولد، صمام تبريد، بطاقة دخول، عتلة — ثم اهرب.",beat3:"<b>استخدم أدواتك.</b> الخدع والمشاعل وقنابل الدخان والفخاخ اللاصقة وأدوات فتح الأقفال قد تنقذك. اختبئ في الدواليب وتحت الطاولات وداخل الفتحات.",beat4:"<b>انجوا معًا.</b> ادعُ حتى أربعة أصدقاء إلى نفس الكابوس.",toolFlash:"كشاف",toolDecoy:"خدعة صوتية",toolFlare:"مشعل",toolPick:"فتّاحة أقفال",toolBatt:"بطارية",toolDrink:"مشروب طاقة",toolSmoke:"قنبلة دخان",toolTrap:"فخ لاصق",soundState:"يبدأ الصوت مع أول لمسة. ستسمعه قبل أن يسمعك.",soundOn:"الصوت يعمل — الأغنية والمطر والخطوات والمعلمون الخمسة مباشرة. يُنصح بشدة بالسماعات.",micNote:"اختياري. شغّله وتكلّم — يجب أن يقفز الشريط. إذا كان الميكروفون محظورًا أو غير متاح، اللعبة تعمل — كرو يسمع خطواتك وركضك والأبواب.",gfxCine:"عالية",gfxBal:"متوسطة",gfxFast:"منخفضة",fpsToggle:"عداد الإطارات FPS",onWord:"يعمل",offWord:"مغلق",saveNote:"بدون تسجيل دخول وبدون حساب. الفردي يعمل دون إنترنت بالكامل؛ الجماعي يحتاج إنترنت فقط لربط الروم. اسمك وشخصيتك ولغتك وإعداداتك وإنجازاتك ونقطة حفظك تُحفظ تلقائيًا على هذا الجهاز.",
  saveOff:"الحفظ غير متاح في جلسة المتصفح هذه — لن يُحفظ تقدمك بعد إغلاق اللعبة."},
 es:{studio:"Ashford High · 23:47",kicker:"NO PUEDE VERTE",
  titleSub:"Cinco profesores ciegos patrullan Ashford High. La escuela no está en silencio.<br>Cada respiro te delata.",
@@ -1692,7 +1700,7 @@ es:{studio:"Ashford High · 23:47",kicker:"NO PUEDE VERTE",
  ab_silent:"ACECHADOR SILENCIOSO — apenas lo oirás venir",
  ab_breaker:"ROMPE CASILLEROS — abre los escondites a la fuerza",
  skin_varsity:"Universitario",skin_teal:"Turquesa",skin_navy:"Marino",skin_shadow:"Sombra",skin_forest:"Bosque",skin_sunset:"Atardecer",
- beat1:"<b>Guarda silencio.</b> Correr se oye tras las paredes. Agacharte apenas susurra.",beat2:"<b>Restaura la escuela.</b> Baterías, fusible, generador, válvula, tarjeta, palanca — y corre.",beat3:"<b>Usa tus herramientas.</b> Señuelos, bengalas, humo, trampas y ganzúas pueden salvarte. Escóndete en casilleros, bajo pupitres y en conductos.",beat4:"<b>Sobrevivid juntos.</b> Trae hasta cuatro amigos a la misma pesadilla.",toolFlash:"LINTERNA",toolDecoy:"SEÑUELO",toolFlare:"BENGALA",toolPick:"GANZÚA",toolBatt:"BATERÍA",toolDrink:"BEBIDA ENERGÉTICA",toolSmoke:"BOMBA DE HUMO",toolTrap:"TRAMPA PEGAJOSA",soundState:"El sonido empieza con tu primer toque. Lo oirás antes de que él te oiga.",soundOn:"Sonido ACTIVADO — tema, lluvia, pasos y los cinco profesores en vivo. Auriculares muy recomendados.",micNote:"Opcional. Actívalo y habla — la barra debe saltar. Si el micrófono está bloqueado, el juego funciona — Crowe oye tus pasos, tu carrera y las puertas.",gfxCine:"CINE",gfxBal:"EQUIL.",gfxFast:"RÁPIDO",onWord:"ACTIVADO",offWord:"APAGADO",saveNote:"Sin inicio de sesión. Sin cuenta. Solo funciona sin conexión; el coop necesita internet solo para conectar la sala. Tu nombre, personaje, idioma, ajustes, logros y punto de control se guardan automáticamente en este dispositivo.",
+ beat1:"<b>Guarda silencio.</b> Correr se oye tras las paredes. Agacharte apenas susurra.",beat2:"<b>Restaura la escuela.</b> Baterías, fusible, generador, válvula, tarjeta, palanca — y corre.",beat3:"<b>Usa tus herramientas.</b> Señuelos, bengalas, humo, trampas y ganzúas pueden salvarte. Escóndete en casilleros, bajo pupitres y en conductos.",beat4:"<b>Sobrevivid juntos.</b> Trae hasta cuatro amigos a la misma pesadilla.",toolFlash:"LINTERNA",toolDecoy:"SEÑUELO",toolFlare:"BENGALA",toolPick:"GANZÚA",toolBatt:"BATERÍA",toolDrink:"BEBIDA ENERGÉTICA",toolSmoke:"BOMBA DE HUMO",toolTrap:"TRAMPA PEGAJOSA",soundState:"El sonido empieza con tu primer toque. Lo oirás antes de que él te oiga.",soundOn:"Sonido ACTIVADO — tema, lluvia, pasos y los cinco profesores en vivo. Auriculares muy recomendados.",micNote:"Opcional. Actívalo y habla — la barra debe saltar. Si el micrófono está bloqueado, el juego funciona — Crowe oye tus pasos, tu carrera y las puertas.",gfxCine:"ALTA",gfxBal:"MEDIA",gfxFast:"BAJA",fpsToggle:"Contador FPS",onWord:"ACTIVADO",offWord:"APAGADO",saveNote:"Sin inicio de sesión. Sin cuenta. Solo funciona sin conexión; el coop necesita internet solo para conectar la sala. Tu nombre, personaje, idioma, ajustes, logros y punto de control se guardan automáticamente en este dispositivo.",
  saveOff:"Guardar no está disponible en esta sesión — tu progreso no se mantendrá al cerrar el juego."}};
 /* Extended strings: every UI/story string lives in I18N (en/ar/es). */
 Object.assign(I18N.en,{"credits":"CREDITS","jacketNote":"Your jacket is how friends find you in the dark.","soundOn":"Sound is ON — theme song, rain, footsteps and all five teachers are live. Headphones strongly recommended.","micNote":"Optional. Turn it on and speak — the bar must jump. If the microphone is blocked or unavailable, the game still works — Crowe hears your footsteps, sprinting and doors.","roomsLive":"{n} public room(s) live · private rooms are never listed — join those with their code.","noRoomsHint":"Create a public room and yours will be the first desk filled. Private rooms stay unlisted and join by code.","tag":"Ashford High, after dark. <b>Five blind teachers</b> patrol the halls — and they hear <span class='red'>everything</span>. Your footsteps. Your breathing. Your real voice.","titleSub":"Five blind teachers patrol Ashford High. The school is not silent.<br>Every breath gives you away.","enter":"ENTER ASHFORD HIGH","headphones":"Headphones strongly recommended","eyebrow":"A SOUND-DRIVEN HORROR ESCAPE","beat1":"<b>Stay quiet.</b> Sprinting carries through walls. Crouching barely whispers.","beat2":"<b>Restore the school.</b> Batteries, fuse, generator, cooling valve, keycard, crowbar — then run.","beat3":"<b>Use your tools.</b> Decoys, flares, smoke bombs, sticky traps and lockpicks can buy you a corridor. Hide in lockers, under desks, in vents.","beat4":"<b>Survive together.</b> Bring up to four friends into the same nightmare.","saveNote":"No login. No account. Solo is fully offline; co-op needs internet only to connect the room. Your name, character, language, settings, achievements and checkpoint save automatically on this device.","hideLocker":"HIDING IN LOCKER — hold E / USE to come out","hideDesk":"HIDDEN UNDER DESK — hold E / USE to come out","hideVent":"IN THE VENT — hold E / USE to climb out","startGame":"▶  START GAME","waitingLeader":"WAITING FOR THE LEADER…","playSolo":"PLAY SOLO OFFLINE","soloSub":"Start right away — no room needed","createSub":"Make a room — private or public","joinSub":"Public rooms or a room code","codeHint":"4–6 capital letters A–Z. This is the code friends type to join you.","stepCode":"STEP 1 — YOUR ROOM CODE (ENGLISH CAPITAL LETTERS ONLY)","roomName":"STEP 2 — ROOM NAME (SHOWN WHEN PUBLIC)","searchPh":"Search room, host or code…","voiceToggle":"Voice narration — a voice speaks every story line","musicToggle":"Theme song — “Counting Footsteps” + dynamic score","micToggle":"Microphone — he hears your real voice","teacherClose":"A TEACHER IS CLOSE","noiseLbl":"NOISE — HE HEARS THIS","voiceLbl":"YOUR VOICE — HE HEARS THIS TOO","stillListening":"He is still listening.","emptyDesk":"Empty desk — waiting…","connectedDesk":"Connected — take your desk. The leader starts the game.","privateOpen":"Private room {code} is open — share the code, it is not listed. Friends join the classroom before you start.","publicOpen":"Public room {code} is open and listed in JOIN.","obj0":"Find Maya's notebook in the Library (north-west)","obj1":"Find batteries for the generator starter","obj2":"Get the main fuse from the Bus Bay (far east)","obj3":"Start the generator in the Boiler Room (south-west)","obj4":"Open the cooling valve in the Courtyard Garden before the generator dies","obj5":"Steal the keycard from Principal Crowe's office (south-east)","obj6":"Take the crowbar by the Atrium fountain — carrying it slows you down","obj7":"Pry open the south EXIT doors and ESCAPE","ab_lights":"LIGHTS KILLER — he kills your flashlight up close","ab_ears":"SUPER HEARING — she hears crouching and breathing","ab_runner":"FASTEST RUNNER — do not race him in the open","ab_silent":"SILENT STALKER — you will barely hear him coming","ab_breaker":"LOCKER BREAKER — she rips hiding places open","readyWalk":"Ready — walk soft.","missionDone":"Side mission complete: {name} — reward: {reward}","noteBtn":"NOTE","fullBtn":"FULL","btnLight":"LIGHT","btnUse":"USE","btnCrouch":"CROUCH","btnRun":"RUN","btnTool":"TOOL","btnNext":"NEXT","rotateHint":"Rotate your phone sideways for the full view — or keep playing like this.","continueWord":"CONTINUE","installBtn":"INSTALL SHORTCUT","icoBtn":"SHORTCUT ICON (.ICO)","ashfordHigh":"Ashford High","rolePrincipal":"Principal","roleLibrary":"Library","roleGym":"Gym","roleScience":"Science","roleCafeteria":"Cafeteria","optAnyPlayers":"Any players","opt1Player":"1 player","opt23Players":"2–3 players","opt45Players":"4–5 players","optAnyDiff":"Any difficulty","optRandom":"Random","optNewest":"Newest first","optMost":"Most players","optFewest":"Fewest players","publicStatusDefault":"Public rooms appear here live. Private rooms are never listed — join those with their code below.","skin_royal":"Royal","skin_mint":"Mint","studentDefault":"Student","croweKicker":"STUDENT SAFETY FILE 01","croweName":"PRINCIPAL CROWE","croweDesc":"Former headmaster of Ashford High. Blind since the fire of 1998. He leads four more blind teachers — Vane, Rook, Bell and Ash — each patrolling a different wing.","croweWarn":"<b style=\"color:#fff\">Do not run unless you must.</b> When a head tilts, that teacher has heard something. The others may already be moving to cut you off.","makeSound":"Make a sound","backMenu":"BACK TO MENU","cineTime":"ASHFORD HIGH — 11:47 PM","cineDawn":"ASHFORD HIGH — DAWN IS STILL FAR AWAY","skipWord":"SKIP ⏩","mayaNotebook":"MAYA'S NOTEBOOK","escapePlan":"ESCAPE PLAN","objectivesH":"OBJECTIVES","whatYouKnow":"WHAT YOU KNOW","antiCheat":"ANTI-CHEAT","cheatDefault":"Impossible movement detected.","cheatDesc":"Build your fun moments — and don't use cheats. This session has been stopped and the room notified.","backLobbyCaps":"BACK TO LOBBY","loadWords":"Build your fun moments — and don't use cheats.","loadHacker":"HACKER","blockedWord":"BLOCKED","powWord":"POW!","noCheats":"no cheats!","micOff":"mic off","fsExit":"EXIT FULLSCREEN","fsExitShort":"EXIT","fsUnavailable":"Fullscreen is not available here — add ACCD to your home screen for a fullscreen shortcut.","subtitlesOnly":"SUBTITLES ONLY","voiceOnState":"ON — HE SPEAKS","voiceOnMsg":"Voice narration on. He is listening.","testVoiceMsg":"He can hear you. Walk soft.","themeOn":"Theme song on — “Counting Footsteps”.","webglFail":"WebGL is not available in this browser, so ACCD cannot start.","updatingMsg":"Updating…","compassLetters":"NESW","tn_flashlight":"LIGHT","tf_flashlight":"Flashlight","th_flashlight":"F toggles · battery drains","tn_decoy":"DECOY","tf_decoy":"Noise decoy","th_decoy":"R throws a beeping decoy","tn_flare":"FLARE","tf_flare":"Flare","th_flare":"R drops a bright hissing flare","tn_lockpick":"PICK","tf_lockpick":"Lockpick","th_lockpick":"Opens locked supply caches","tn_battery":"BATT","tf_battery":"Battery","th_battery":"R recharges flashlight","tn_drink":"DRINK","tf_drink":"Energy drink","th_drink":"R restores stamina","tn_smoke":"SMOKE","tf_smoke":"Smoke bomb","th_smoke":"R bursts smoke — teachers lose you","tn_trap":"TRAP","tf_trap":"Sticky trap","th_trap":"R drops a trap that slows a teacher","toolHintTouch":"TOOL use · NEXT cycle · ","toolHintKeys":"1–8 select · R use · Q next · ","ledLabel":"LED flashlight upgrade","cache_lib_label":"Library supply locker","cache_sci_label":"Science supply locker","cache_gym_label":"Gym equipment locker","cache_caf_label":"Cafeteria supply locker","cache_bus_label":"Bus bay tool locker","cache_hall_label":"Hall supply locker","ledToast":"LED upgrade fitted — brighter beam, slower drain (level {n}).","pickedUp":"Picked up: {name} ×{n}","noToolLeft":"No {name} left — search lockers and classrooms.","battFull":"Flashlight battery is already full.","battSwapped":"Battery swapped — flashlight at {n}%.","drinkToast":"Energy drink — stamina full. Your heart is loud, though.","decoyToast":"Decoy thrown — it will beep and pull them away. Move quiet.","flareToast":"Flare lit — bright, hissing, and very interesting to blind teachers.","smokeToast":"Smoke bomb! They lost your trail — move quiet, now.","trapToast":"Sticky trap set. Lead a teacher over it.","noCacheNear":"No locked cache in reach. Locked supply lockers glow amber.","cacheLocked":"{label} is locked — you need a lockpick (tool 4).","cachePicked":"Lock picked — {label} open.","cacheOpened":"{label} opened.","cacheInside":"Inside: {parts}.","flashDied":"Flashlight died — use a battery (tool 5) or find an LED upgrade.","flashDead":"Flashlight battery is dead — use a battery (tool 5).","trapStepped":"{name} stepped in your sticky trap!","hideSaw":"They SAW you hide — get out or pray!","hideVentToast":"You crawl through the vent… quiet.","hideToast":"Hidden. Hold your breath.","obj0s":"Maya left the truth in the library.","obj1s":"The generator starter is dead. Feed it first.","obj2s":"Maintenance keeps spares by the buses. So does he.","obj3s":"Wake the school. Wake him with it.","obj4s":"It is overheating. Run — the courtyard is far.","obj5s":"It hangs in the office of the man hunting you.","obj6s":"The exit is jammed. Carry something heavy, quietly.","obj7s":"Do not stop to listen. He already has.","objLabel0":"Take Maya's notebook","objLabel1":"Take the battery","objLabel2":"Pull the fuse from the maintenance cabinet","objLabel3":"Fit batteries + fuse and start it","objLabel4":"Crank the cooling valve open","objLabel5":"Take the keycard","objLabel6":"Pick up the crowbar (heavy!)","objLabel7":"Pry the exit open with the crowbar","objLabel1a":"Take the battery from the lab bench","objLabel1b":"Take the battery at centre court","objLabel1c":"Take the battery between the tables","place_science":"Science Lab","place_gym":"Gym Hall","place_cafeteria":"Cafeteria Hall","holdUse":"Hold USE — ","holdE":"Hold [E] — ","pickLockLabel":"Pick the lock: {label} (uses 1 lockpick)","openCacheLabel":"Open: {label}","takeToolLabel":"Take: {label}","examineLabel":"Examine: {name}","carryingNote":" (carrying the crowbar: slow + loud)","timeWord":"TIME","southExit":"south exit","reachToast":"You reach for it — somewhere, a head tilts.","notebookFound":"{name} found Maya's notebook.","mayaRecorded":"<b>Maya (recorded):</b> “If you're hearing this, don't answer me. He listens for replies.”","battReady":"Batteries ready. Now the main fuse — Bus Bay, far east.","mayaFuse":"<b>Maya:</b> “Good. The fuse is by the buses. That hall echoes — crouch between the cars.”","battTaken":"Battery {n}/{total} taken. Next: {place}.","mayaOneMore":"<b>Maya:</b> “One more. He heard that drawer, so move.”","fuseTaken":"Fuse taken. Boiler Room — south-west. He heard that cabinet.","mayaGenerator":"<b>Maya:</b> “Now wake the generator. It will be loud. Everything after this is loud.”","genOn":"GENERATOR ON — but it is overheating! Cooling valve, Courtyard Garden, far east. RUN!","croweSchool":"<b>Crowe, somewhere above:</b> “Who turned on my school?”","valveOpen":"Valve open. Power is stable. Now the keycard — Crowe's office, south-east.","mayaOffice":"<b>Maya:</b> “You did it. Breathe quieter. His office next — he guards it by ear.”","keyTaken":"KEYCARD TAKEN. The exit is jammed — crowbar by the Atrium fountain. He knows.","mayaCrowbar":"<b>Maya:</b> “No more quiet. Get the crowbar, then run, and don't look back.”","crowbarTaken":"Crowbar taken — heavy. You move slower and louder. South EXIT. GO.","mayaHeavy":"<b>Maya:</b> “Heavy, isn't it? So is he. Move.”","maya30":"<b>Maya:</b> “Thirty seconds. The courtyard — go, go!”","genStalled":"The generator stalled and restarted itself — louder. He is coming. Valve, NOW.","croweStruggling":"<b>Crowe:</b> “I hear it struggling. I hear YOU struggling.”","closeNoteToast":"Batteries — Science Lab first, then the Gym Hall. Walk soft.","walkSoft":"Walk soft. Five teachers are listening.","slippedBack":"You slipped back in through the entrance. Stay quiet.","notebookTitle":"Maya's notebook","notebookBody":"Day 12. He can't see us, but the halls carry every sound.<br><br>The EXIT doors are electronic — dead without power, and jammed shut besides. The generator needs batteries for its starter AND a main fuse. Batteries: science lab, gym hall. Fuse: maintenance cabinet in the bus bay, far east.<br><br>When the generator starts it overheats — someone must open the cooling valve in the courtyard garden, fast. Then Crowe's keycard, then the crowbar by the atrium fountain to pry the exit.<br><br><i>Walk soft. Crouch softer. Big halls echo. If he screams, RUN — then go quiet.</i>","loreAdded":"<br><br><i>Added to Maya's notebook. Press J to read your clues.</i>","lore_whistle_name":"Coach's whistle","lore_whistle_text":"<b>Coach's whistle.</b> The gym teacher blew it once after lights-out. Nobody saw Crowe enter. They only heard the running stop.","lore_tray_name":"Cafeteria tray","lore_tray_text":"<b>A cold cafeteria tray.</b> Someone carved into the plastic: <i>He counts chairs when he cannot count footsteps. In the big halls, every step echoes twice.</i>","lore_slip_name":"Detention slip","lore_slip_text":"<b>Detention slip — Maya R.</b> Offence: 'Speaking in the corridor.' Punishment: 'Remain after dark.'","lore_ticket_name":"Bus ticket","lore_ticket_text":"<b>A bus ticket, punched twice.</b> On the back, in pencil: <i>The buses never came. He stood in the bus bay listening to the engines cool.</i>","lore_garden_name":"Garden note","lore_garden_text":"<b>A note under a courtyard bench.</b> <i>The garden is the quietest place in school. Grass swallows footsteps. The valve, though — the valve screams.</i>","lore_plaque_name":"Atrium plaque","lore_plaque_text":"<b>The atrium plaque.</b> 'Ashford High — founded 1962.' Someone scratched underneath: <i>He learned every echo in this hall. Cross it crouched, or cross it running. Never in between.</i>","journalTeachers":"<b>Five blind teachers patrol Ashford High:</b> Crowe (principal wing), Ms. Vane (library), Coach Rook (gym), Mr. Bell (science) and Mrs. Ash (cafeteria / bus bay). They hunt by footsteps, breathing and voice — and they coordinate. The closest chase; the others cut you off.","journalTools":"<b>Tools (keys 1–8, R to use, Q next):</b> flashlight, noise decoy, flare, lockpick, battery, energy drink, <b>smoke bomb</b> (teachers lose your trail) and <b>sticky trap</b> (slows a teacher). Hide inside hall lockers, under classroom desks, or crawl through vents — but never while they watch you climb in.","journalAbilities":"Teacher abilities:","journalPlan":"<b>Maya's plan:</b> batteries, fuse, generator, cooling valve, keycard, crowbar, south exit. The doors are electronic, dead without power — and jammed besides.","journalOptional":"<b>Optional:</b> find all {n} clues · escape without sprinting · open the valve with 20s to spare · carry the crowbar without being chased.","journalClues":"<b>Clues found:</b> {a} / {b}. The gym, cafeteria, bus bay, courtyard and atrium remember what happened here.","zone_gym_name":"GYM HALL","zone_gym_hint":"The gym throws every step back at you. Echoes carry.","zone_cafeteria_name":"CAFETERIA HALL","zone_cafeteria_hint":"Chairs, trays, echoes. Crouch between the tables.","zone_atrium_name":"CENTRAL ATRIUM","zone_atrium_hint":"The atrium is wide open — and he knows every echo in it.","zone_bus_name":"BUS BAY","zone_bus_hint":"Wet concrete. Every step splashes.","zone_courtyard_name":"COURTYARD GARDEN","zone_courtyard_hint":"Grass swallows footsteps. The quietest place in school.","zone_library_name":"LIBRARY","zone_library_hint":"Carpet and books. Quieter here.","youDied":"YOU DIED","deathSub":"{killer} heard you. The last thing you hear is breathing — close, patient, and very, very pleased.","deathTeammates":" Your teammates are still in there.","aTeacher":"A teacher","spectateToast":"Spectating — switch players with the arrows. Exit is top-right.","endEscaped":"YOU ESCAPED","endFound":"HE FOUND YOU","endTextWon":"Cold night air. The doors slam behind you. Somewhere inside, Principal Crowe is still counting footsteps that are no longer there.","endTextLost":"The last thing you hear is breathing — close, patient, and very, very pleased.","diffName_story":"Story","diffName_normal":"Normal","diffName_nightmare":"Nightmare","endStats":"{time} · {diff} · {chapter} · clues {a}/{b}","caughtTimes":" · caught {n} time(s)","caughtToast":"{name} got caught by {killer}. The others are still listening.","croweLight":"Crowe killed your light. ","profileLine":"escapes {esc} · deaths {dea} · best {best} · achievements {ach}/{total}","continueBtn":"CONTINUE — {title}","ach_first_steps_name":"First Steps","ach_first_steps_desc":"Enter Ashford High.","ach_notebook_name":"Maya's Truth","ach_notebook_desc":"Find the notebook.","ach_batteries_name":"Feed the Starter","ach_batteries_desc":"Collect the generator batteries.","ach_fuse_name":"Sparks in the Dark","ach_fuse_desc":"Take the bus bay fuse.","ach_generator_name":"Wake the School","ach_generator_desc":"Start the generator.","ach_valve_name":"Cool Head","ach_valve_desc":"Open the cooling valve with 20s to spare.","ach_keycard_name":"Office Hours","ach_keycard_desc":"Steal Crowe's keycard.","ach_carry_name":"Heavy Silence","ach_carry_desc":"Take the crowbar without being chased.","ach_escape_name":"First Escape","ach_escape_desc":"Escape Ashford High.","ach_silent_name":"Not a Sound","ach_silent_desc":"Escape without ever sprinting loudly.","ach_chase_name":"Outran the Listening","ach_chase_desc":"Survive a chase until he loses you.","ach_coop_name":"Strength in Numbers","ach_coop_desc":"Play multiplayer.","ach_clues_name":"Every Corner Remembers","ach_clues_desc":"Find all six clues.","ach_nightmare_name":"Nightmare Graduate","ach_nightmare_desc":"Escape on Nightmare.","howBody":"<p><b>Goal:</b> notebook → batteries → fuse → generator → cooling valve (timed!) → keycard → crowbar → south exit. The school is huge: gym hall, cafeteria hall, central atrium, bus bay and courtyard garden. Big halls <b>echo</b> — your steps carry further there. Grass in the courtyard swallows them.</p><p><b>Five blind teachers</b> patrol different wings: Crowe, Ms. Vane (library), Coach Rook (gym), Mr. Bell (science) and Mrs. Ash (cafeteria / bus bay). They coordinate — the closest chase while the others move to cut you off.</p><p><b>Tools:</b> <kbd>1</kbd>–<kbd>8</kbd> select, <kbd>R</kbd> use, <kbd>Q</kbd> next. Flashlight (battery drains; find LED upgrades), noise decoy, flare, lockpick for amber supply lockers, spare battery, energy drink, smoke bomb, sticky trap. Search classrooms and lockers in every wing.</p><p><b>Hard parts:</b> the cooling valve run is against the clock, and carrying the crowbar makes you slower and louder. Nightmare needs a third battery.</p><p><b>Desktop:</b> click to capture the mouse. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, <kbd>Shift</kbd> sprint, <kbd>C</kbd> crouch, <kbd>F</kbd> flashlight, hold <kbd>E</kbd> interact, <kbd>J</kbd> notebook, <kbd>Esc</kbd> pause.</p><p><b>Phone / tablet:</b> left joystick to move (push gently to walk quietly, push fully or hold RUN to sprint), drag the right side to look, CROUCH to sneak, LIGHT for your flashlight, hold USE to interact, TOOL uses the selected tool, NEXT cycles tools, tap a tool slot to select it, II to pause.</p><p>Sprinting is <b>LOUD</b>. Walking carries. Crouching is nearly silent. With the microphone on, your real voice is part of the game.</p><p>When a head tilts, that teacher heard something. Break line of sound, go quiet, throw a decoy, and let them search the wrong room.</p>","creditsBody":"<p style=\"font-size:19px;color:#ffd166\"><b>Developed by NET PETER &amp; NET WALEED</b></p><p><b>ACCD</b> — created by <b>Yazan</b>.</p><p>ACCD is <b>free</b> — anyone can play, and you can share it with anyone you like.</p><p>A standalone sound-driven horror escape set in Ashford High. Solo works offline; co-op connects up to five players directly with a room code, or through the public rooms list.</p><p>Principal Crowe, Ms. Vane, Coach Rook, Mr. Bell, Mrs. Ash, Maya and Marcus are original characters. The theme “Counting Footsteps”, every sound effect and the dynamic score are synthesized live in your browser, and the story is spoken aloud with subtitles.</p><p><i>He cannot see you. That was never the problem.</i></p>","achStats":"Playtime {time} · escapes {esc} · deaths {dea} · best escape {best}","resetBody":"Reset your name, character, settings, checkpoint, achievements and stats saved on this device? This cannot be undone.","resetYes":"YES — RESET EVERYTHING","resetDone":"Save reset. Everything was cleared from this device.","micNotAvail":"NOT AVAILABLE HERE","micNotAvailNote":"This browser can't give the game your microphone (it needs a secure page). No problem — Crowe still hears your footsteps, sprinting and doors.","micRequesting":"REQUESTING…","micAllowNote":"Allow the microphone, then speak — the MIC LEVEL bar must jump.","micOnTest":"ON — SPEAK TO TEST","micOnNote":"Microphone on{label}. Speak now: the bar jumps, and in game Crowe hears you in proportion. Tap again to mute completely.","micDisconnected":"MIC DISCONNECTED","micMuted":"MIC MUTED BY DEVICE","micOnHeHears":"ON — HE CAN HEAR YOU","micBlocked":"BLOCKED — ALLOW MIC","micNotFound":"NO MICROPHONE FOUND","micBlockedNote":"Microphone blocked. Allow it in your browser's site settings if you want him to hear your real voice — the game works fully without it.","micNotFoundNote":"No microphone was found. The game works fully without it — Crowe hears your footsteps and sprinting.","micTapEnable":"TAP TO ENABLE","micSavedOn":"SAVED ON","micLvlSilent":"silent — speak louder","micLvlWhisper":"whisper — he might hear","micLvlSpeaking":"speaking — he hears you","micLvlLoud":"LOUD — HE IS COMING","roomPrivateNow":"Room {code} is private now — code only, not listed.","deskTaken":"That desk is taken — {n} players are already seated.","copyFailed":"COPY FAILED","leaveRoomToast":"You left the room. Your desk is yours alone again.","publicListed":"Public room {code} is listed — anyone can find it in Join.","publicUnreachable":"Room {code} is open by code. Public listing is unreachable right now (offline?) — share the code instead.","leaderToast":"You are the leader. Friends take the empty desks — press START GAME when ready.","connError":"Connection error: {type}","hostLeft":"The host left. You are on your own now.","leaderClosed":"The leader closed the room.","tookDesk":"{name} took a desk in the classroom.","wasCaught":"{name} was caught. The others are still listening.","roomFull":"That room is full — every desk is taken.","leaderStarted":"The leader started the game…","objectiveUpdated":"Objective updated: {text}","kickedDefault":"Removed by host anti-cheat.","cheatWarn":"Anti-cheat warning ({n}/3): {reason}","cheatSpeed":"Impossible movement speed.","cheatNoclip":"No-clip through walls.","cheatTeleport":"Teleport / speed movement detected.","cheatNoclip2":"No-clip through walls detected.","cheatTamper":"Game values were tampered with.","kickedToast":"{name} was kicked by anti-cheat: {reason}","roomTag":"ROOM {code}","youHost":" · you host","youParen":"(you)","publicRoomName":"{name}'s room","errorBox":"ACCD hit a problem: {msg}","unknownError":"unknown error","teacherWord":"TEACHER","introOpen":"Okay. Ashford High, nearly midnight. You really shouldn't be here — but since you are, meet the staff.","introClose":"Five teachers. One school. Every single one of them listening for you. So walk soft, yeah? Maya's notebook is in the library.","show_crowe_role":"The Principal","show_crowe_place":"Principal wing — he runs this school","show_crowe_line":"Principal Crowe. Blind, sure — but he can hear a pin drop two corridors away. Run, and he runs faster.","show_vane_role":"The Librarian","show_vane_place":"The library — mind your breathing","show_vane_line":"Ms. Vane, the library. She listens for your breathing between the shelves. Slow and steady around her, trust me.","show_rook_role":"The Coach","show_rook_place":"Gym hall — fastest of the five","show_rook_line":"Coach Rook, gym hall. Fastest of the lot. Hear that whistle? Yeah — that's your cue to move.","show_bell_role":"The Science Teacher","show_bell_place":"Science wing — patient, and listening","show_bell_line":"Mr. Bell, science wing. That limp sounds uneven — don't count on it. He's patient. Really patient.","show_ash_role":"The Cook","show_ash_place":"Cafeteria and bus bay — she waits for you","show_ash_line":"Mrs. Ash, cafeteria. She waits right where you need to pass. Crouch near her. Seriously — crouch.","endYouLine":"<b>You:</b> “Don't stop. Don't stop. Don't—”","endCroweLine":"<b>Crowe:</b> “I can still hear you!”","endDoorsLine":"The doors slam. Inside, he begins counting footsteps that are no longer there.","endTitleLine":"<b>ACCD</b> — you escaped Ashford High."});
@@ -1798,8 +1806,8 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
     if(typeof SAVE!=="undefined"){SAVE.volume=v;persistSave(true);}},
   env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(peak,.0002),t+a);
     g.gain.exponentialRampToValueAtTime(.0001,t+a+dec);},
-  voiceGate(){this.voices=(this.voices||0)+1;
-    if(this.voices>56){this.voices--;return false;}return true;},
+  voiceGate(limit){this.voices=(this.voices||0)+1;
+    if(this.voices>(limit||26)){this.voices--;return false;}return true;},
   voiceDone(){this.voices=Math.max(0,(this.voices||1)-1);},
   tone(type,f0,f1,dur,peak,pan,dest){ if(!this.ctx||!this.voiceGate())return; const c=this.ctx,t=c.currentTime;
     const o=c.createOscillator(),g=c.createGain(); o.type=type;
@@ -1867,14 +1875,21 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
       if(s===14)this.stab(t,root*4*1.414,.09); // tritone — pure dread
       this.chaseStep++; this.nextChase+=spb; }
   },
-  drum(t,peak,f){ const c=this.ctx,o=c.createOscillator(),g=c.createGain();
+  drum(t,peak,f){ if(!this.voiceGate(40))return;
+    const c=this.ctx,o=c.createOscillator(),g=c.createGain();
     o.type="sine";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(38,t+.16);
     g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);
-    o.connect(g);g.connect(this.chaseGain);o.start(t);o.stop(t+.25); },
-  stab(t,f,peak){ const c=this.ctx; [0,7,-6].forEach(det=>{const o=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();
+    o.connect(g);g.connect(this.chaseGain);
+    o.onended=()=>{this.voiceDone();try{o.disconnect();g.disconnect();}catch(e){}};
+    o.start(t);o.stop(t+.25); },
+  stab(t,f,peak){ const c=this.ctx; [0,7,-6].forEach(det=>{
+    if(!this.voiceGate(40))return;
+    const o=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();
     o.type="sawtooth";o.frequency.value=f;o.detune.value=det;fl.type="lowpass";fl.frequency.value=2400;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);
-    o.connect(fl);fl.connect(g);g.connect(this.chaseGain);o.start(t);o.stop(t+.3);}); },
+    o.connect(fl);fl.connect(g);g.connect(this.chaseGain);
+    o.onended=()=>{this.voiceDone();try{o.disconnect();g.disconnect();}catch(e){}};
+    o.start(t);o.stop(t+.3);}); },
 
   /* ---- ORIGINAL THEME: "Counting Footsteps" ----
      A procedural WebAudio composition: detuned piano, low strings,
@@ -1896,7 +1911,9 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
     const b=$("musicBtn"),st=$("musicState");
     if(b)b.classList.toggle("on",this.musicOn);if(st)st.textContent=this.musicOn?t("onWord"):t("offWord");
     if(typeof SAVE!=="undefined"){SAVE.music=this.musicOn;persistSave(true);}},
-  musicTone(t,type,freq,dur,peak,pan,cutoff,detune){const c=this.ctx;
+  musicTone(t,type,freq,dur,peak,pan,cutoff,detune){
+    if(!this.voiceGate(40))return;
+    const c=this.ctx;
     const o=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();
     o.type=type;o.frequency.setValueAtTime(freq,t);o.detune.value=detune||0;
     fl.type="lowpass";fl.frequency.value=cutoff||2600;fl.Q.value=.55;
@@ -1906,6 +1923,7 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
     let out=g;if(pan!==undefined&&c.createStereoPanner){const pp=c.createStereoPanner();
       pp.pan.value=clamp(pan,-1,1);g.connect(pp);out=pp;}
     o.connect(fl);fl.connect(g);out.connect(this.musicGain);
+    o.onended=()=>{this.voiceDone();try{o.disconnect();out.disconnect();}catch(e){}};
     o.start(t);o.stop(t+dur+.08);},
   musicPiano(t,freq,peak,pan){ // felt-piano-ish: fundamental + soft harmonics, slight detune
     this.musicTone(t,"triangle",freq,2.9,peak,pan,2400,-4);
@@ -2735,56 +2753,94 @@ function nameTex(name,color){return makeTex((g,w,h)=>{g.clearRect(0,0,w,h);
   g.fillStyle=color;g.fillText(name,w/2,58);},384,84);}
 
 /* ---------------- WEBGL ENGINE ---------------- */
-const canvas=$("gl"), gl=canvas.getContext("webgl",{antialias:true});
+const canvas=$("gl"), gl=canvas.getContext("webgl",{antialias:true,alpha:false,depth:true,
+  stencil:false,preserveDrawingBuffer:false,powerPreference:"high-performance"});
 if(!gl)document.body.innerHTML="<p style='padding:30px;font-size:18px'>"+t("webglFail")+"</p>";
 const VS=`attribute vec3 aPos;attribute vec2 aUv;attribute vec3 aCol;attribute vec3 aNorm;
 varying vec2 vUv;varying vec3 vCol;varying vec3 vWorld;varying vec3 vNorm;
 uniform mat4 uMVP;
 void main(){vUv=aUv;vCol=aCol;vWorld=aPos;vNorm=aNorm;gl_Position=uMVP*vec4(aPos,1.0);}`;
-const FS=`precision mediump float;
+/* Four shader variants. Opaque variants have no discard and are drawn
+   with blending OFF, so the GPU's early-depth rejection can throw away
+   everything hidden behind walls instead of shading the whole school.
+   Lite variants drop the 4 point lights + specular/rim pow() terms —
+   flashlight + ambient only — for integrated GPUs and auto-degrade. */
+function makeFS(lite,alpha){return `precision mediump float;
 varying vec2 vUv;varying vec3 vCol;varying vec3 vWorld;varying vec3 vNorm;
 uniform sampler2D uTex;uniform vec3 uCam;uniform vec3 uDir;
 uniform float uFlash;uniform float uAmbient;uniform float uTime;uniform float uFlicker;
 uniform float uLightning;uniform float uAlarm;
-uniform vec3 uLightPos[4];uniform vec3 uLightCol[4];
-void main(){vec4 tx=texture2D(uTex,vUv);if(tx.a<0.035)discard;
+${lite?"":"uniform vec3 uLightPos[4];uniform vec3 uLightCol[4];"}
+void main(){vec4 tx=texture2D(uTex,vUv);${alpha?"if(tx.a<0.035)discard;":""}
  vec3 N=normalize(vNorm);
  vec3 toF=vWorld-uCam;float d=length(toF);vec3 dir=toF/max(d,0.001);
  float cone=smoothstep(0.72,0.94,dot(dir,uDir));
  float att=1.0/(1.0+0.045*d+0.010*d*d);
- float flashDiff=max(dot(N,-dir),0.0)*0.72+0.28;
+ float ndv=max(dot(N,-dir),0.0);
+ float flashDiff=ndv*0.72+0.28;
  vec3 light=vec3(0.72,0.82,0.92)*uAmbient*uFlicker*(0.72+0.28*max(N.y,0.0));
  light+=vec3(1.0,0.93,0.80)*uFlash*cone*att*2.28*flashDiff;
- light+=vec3(0.55,0.68,0.82)*att*0.17*max(dot(N,-dir),0.0);
+ light+=vec3(0.55,0.68,0.82)*att*0.17*ndv;
  light+=vec3(0.62,0.76,0.95)*uLightning*(0.35+0.65*max(dot(N,normalize(vec3(-0.4,0.8,-0.3))),0.0));
  light+=vec3(0.85,0.08,0.12)*uAlarm*(0.45+0.55*max(N.y,0.0));
- for(int i=0;i<4;i++){
+ ${lite?"":`for(int i=0;i<4;i++){
    vec3 lv=uLightPos[i]-vWorld;float ld=length(lv);vec3 L=lv/max(ld,0.001);
    float la=1.0/(1.0+0.16*ld+0.045*ld*ld);
    light+=uLightCol[i]*la*(max(dot(N,L),0.0)*0.85+0.15);
- }
- vec3 V=-dir;
- vec3 H=normalize(V+normalize(-uDir));
+ }`}
+ ${lite?"vec3 rim=vec3(0.0);float spec=0.0;":`vec3 H=normalize(-dir+normalize(-uDir));
  float spec=pow(max(dot(N,H),0.0),28.0)*uFlash*cone*att*0.22;
- float fres=pow(1.0-max(dot(N,-dir),0.0),3.0);
+ float fres=pow(1.0-ndv,3.0);
  vec3 rim=vec3(0.36,0.46,0.58)*fres*(0.10+0.22*uFlash*cone)
    +vec3(0.55,0.06,0.08)*fres*uAlarm*2.4
-   +vec3(0.50,0.62,0.80)*fres*uLightning*0.35;
+   +vec3(0.50,0.62,0.80)*fres*uLightning*0.35;`}
  float fog=exp(-d*0.038);
  vec3 col=tx.rgb*vCol*(light+rim)+spec;
  col=mix(vec3(0.006,0.009,0.013),col,clamp(fog,0.0,1.0));
  col=pow(col,vec3(0.94,0.96,0.98));
- gl_FragColor=vec4(col,tx.a);}`;
+ gl_FragColor=vec4(col,tx.a);}`;}
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
-const prog=gl.createProgram();
-gl.attachShader(prog,shader(gl.VERTEX_SHADER,VS));
-gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,FS));
-gl.linkProgram(prog);gl.useProgram(prog);
-const aPos=gl.getAttribLocation(prog,"aPos"),aUv=gl.getAttribLocation(prog,"aUv"),aCol=gl.getAttribLocation(prog,"aCol"),aNorm=gl.getAttribLocation(prog,"aNorm");
-const U={};["uMVP","uTex","uCam","uDir","uFlash","uAmbient","uTime","uFlicker","uLightning","uAlarm"].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
-U.uLightPos=[0,1,2,3].map(i=>gl.getUniformLocation(prog,"uLightPos["+i+"]"));
-U.uLightCol=[0,1,2,3].map(i=>gl.getUniformLocation(prog,"uLightCol["+i+"]"));
-gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+const vsObj=shader(gl.VERTEX_SHADER,VS);
+function makeProg(lite,alpha){
+  const p=gl.createProgram();
+  gl.attachShader(p,vsObj);
+  gl.attachShader(p,shader(gl.FRAGMENT_SHADER,makeFS(lite,alpha)));
+  /* fixed attribute slots so switching programs never rebinds attribs */
+  gl.bindAttribLocation(p,0,"aPos");gl.bindAttribLocation(p,1,"aUv");
+  gl.bindAttribLocation(p,2,"aCol");gl.bindAttribLocation(p,3,"aNorm");
+  gl.linkProgram(p);
+  const U={};["uMVP","uTex","uCam","uDir","uFlash","uAmbient","uTime","uFlicker","uLightning","uAlarm"]
+    .forEach(n=>U[n]=gl.getUniformLocation(p,n));
+  U.uLightPos=[0,1,2,3].map(i=>gl.getUniformLocation(p,"uLightPos["+i+"]"));
+  U.uLightCol=[0,1,2,3].map(i=>gl.getUniformLocation(p,"uLightCol["+i+"]"));
+  return{prog:p,U};}
+const PROGS={full:makeProg(false,false),fullA:makeProg(false,true),
+  lite:makeProg(true,false),liteA:makeProg(true,true)};
+const aPos=0,aUv=1,aCol=2,aNorm=3;
+gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aUv);
+gl.enableVertexAttribArray(aCol);gl.enableVertexAttribArray(aNorm);
+/* per-frame uniform state, re-applied whenever the program switches */
+const FU={mvp:null,cam:[0,0,0],dir:[0,0,1],flash:1,ambient:.2,time:0,flicker:1,
+  lightning:0,alarm:0,lightPos:[[0,0,0],[0,0,0],[0,0,0],[0,0,0]],
+  lightCol:[[0,0,0],[0,0,0],[0,0,0],[0,0,0]]};
+let curProg=null;
+function useProg(alpha){
+  const lite=(typeof EFFQ!=="undefined"&&EFFQ&&EFFQ.lite)||
+    (typeof perfStage!=="undefined"&&perfStage>=2);
+  const P=lite?(alpha?PROGS.liteA:PROGS.lite):(alpha?PROGS.fullA:PROGS.full);
+  if(P===curProg)return;curProg=P;
+  gl.useProgram(P.prog);const U=P.U;
+  if(FU.mvp)gl.uniformMatrix4fv(U.uMVP,false,FU.mvp);
+  gl.uniform1i(U.uTex,0);
+  gl.uniform3f(U.uCam,FU.cam[0],FU.cam[1],FU.cam[2]);
+  gl.uniform3f(U.uDir,FU.dir[0],FU.dir[1],FU.dir[2]);
+  gl.uniform1f(U.uFlash,FU.flash);gl.uniform1f(U.uAmbient,FU.ambient);
+  gl.uniform1f(U.uTime,FU.time);gl.uniform1f(U.uFlicker,FU.flicker);
+  gl.uniform1f(U.uLightning,FU.lightning);gl.uniform1f(U.uAlarm,FU.alarm);
+  for(let i=0;i<4;i++){
+    gl.uniform3f(U.uLightPos[i],FU.lightPos[i][0],FU.lightPos[i][1],FU.lightPos[i][2]);
+    gl.uniform3f(U.uLightCol[i],FU.lightCol[i][0],FU.lightCol[i][1],FU.lightCol[i][2]);}}
+gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
 const glTex={};
 function uploadTex(key,cv){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);
@@ -2852,11 +2908,14 @@ function taperedBox(arr,x,y0,z,w0,d0,w1,d1,h,yaw,tint,ox,oz,ox1,oz1){
   quad(arr,b[3],b[2],t[2],t[3],1,1,tint);quad(arr,b[1],b[0],t[0],t[1],1,1,tint);
   quad(arr,b[2],b[1],t[1],t[2],1,1,tint);quad(arr,b[0],b[3],t[3],t[0],1,1,tint);
   quad(arr,t[3],t[2],t[1],t[0],1,1,tint);quad(arr,b[0],b[1],b[2],b[3],1,1,tint);}
+/* Geometry detail scale: 1 up close, lower for distant actors so their
+   per-frame CPU geometry build and vertex count shrink with distance. */
+let DETAIL=1;
 function cylinderBetween(arr,a,b,r1,r2,tint,sides,cap){
   const axis=V3.norm(V3.sub(b,a));
   const helper=Math.abs(axis[1])>.88?[1,0,0]:[0,1,0];
   const u=V3.norm(V3.cross(helper,axis)),v=V3.norm(V3.cross(axis,u));
-  const n=sides||9;
+  const n=Math.max(5,Math.round((sides||9)*DETAIL));
   for(let i=0;i<n;i++){const a1=i/n*Math.PI*2,a2=(i+1)/n*Math.PI*2;
     const d1=V3.add(V3.scale(u,Math.cos(a1)),V3.scale(v,Math.sin(a1)));
     const d2=V3.add(V3.scale(u,Math.cos(a2)),V3.scale(v,Math.sin(a2)));
@@ -2867,7 +2926,8 @@ function cylinderBetween(arr,a,b,r1,r2,tint,sides,cap){
         V3.scale(axis,-1),V3.scale(axis,-1),V3.scale(axis,-1));
       triN(arr,b,V3.add(b,V3.scale(d1,r2)),V3.add(b,V3.scale(d2,r2)),[.5,.5],[0,0],[1,0],tint,axis,axis,axis);}}}
 function ellipsoid(arr,center,radii,yaw,tint,seg,rings){
-  const c=Math.cos(yaw||0),sn=Math.sin(yaw||0),sg=seg||12,rg=rings||8;
+  const c=Math.cos(yaw||0),sn=Math.sin(yaw||0),
+    sg=Math.max(6,Math.round((seg||12)*DETAIL)),rg=Math.max(4,Math.round((rings||8)*DETAIL));
   const pt=(theta,phi)=>{const lx=Math.sin(phi)*Math.cos(theta)*radii[0],
       ly=Math.cos(phi)*radii[1],lz=Math.sin(phi)*Math.sin(theta)*radii[2];
     return{pos:[center[0]+lx*c+lz*sn,center[1]+ly,center[2]-lx*sn+lz*c],
@@ -3209,20 +3269,39 @@ function buildStatic(){
 
 }
 buildStatic();
-const staticBufs={};
-for(const k in batches){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(batches[k]),gl.STATIC_DRAW);
-  staticBufs[k]={buf:b,count:batches[k].length/11};}
+/* Split the merged static world into spatial chunks (25 m grid) so each
+   frame only draws chunks near the camera and in front of it, instead
+   of vertex-processing and shading the entire school every frame. */
+const staticChunks=[];
+for(const k in batches){
+  const src=batches[k],transparent=k==="soft"||k==="stain",byChunk={};
+  for(let i=0;i<src.length;i+=33){ // one triangle = 3 verts x 11 floats
+    const cx=(src[i]+src[i+11]+src[i+22])/3,cz=(src[i+2]+src[i+13]+src[i+24])/3;
+    const key=Math.floor(cx/25)+","+Math.floor(cz/25);
+    const arr=byChunk[key]||(byChunk[key]=[]);
+    for(let j=0;j<33;j++)arr.push(src[i+j]);}
+  for(const key in byChunk){
+    const arr=byChunk[key];
+    let minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9;
+    for(let i=0;i<arr.length;i+=11){
+      if(arr[i]<minX)minX=arr[i];if(arr[i]>maxX)maxX=arr[i];
+      if(arr[i+2]<minZ)minZ=arr[i+2];if(arr[i+2]>maxZ)maxZ=arr[i+2];}
+    const cx=(minX+maxX)/2,cz=(minZ+maxZ)/2;
+    const r=Math.hypot(maxX-minX,maxZ-minZ)/2+.5;
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);
+    staticChunks.push({tex:k,buf:b,count:arr.length/11,cx,cz,r,transparent});}
+  batches[k]=null; // free the CPU copy
+}
 const dynBuf=gl.createBuffer();
 const MAT_P=new Float32Array(16),MAT_V=new Float32Array(16),MAT_MVP=new Float32Array(16);
 const DYN_POOL={plain:[],face:[],suit:[],skinTex:[],hairTex:[],soft:[],rainTex:[],
   wood:[],desk:[],board:[],poster:[],clock:[],wall:[],floor:[],rug:[],
   window:[],shelf:[],door:[],ceil:[]};
 const DYN_F32={};let dynBufCap=0;
-function drawBatch(tex,buf,count){gl.bindTexture(gl.TEXTURE_2D,glTex[tex]||glTex.plain);
+function drawBatch(tex,buf,count,alpha){useProg(!!alpha);
+  gl.bindTexture(gl.TEXTURE_2D,glTex[tex]||glTex.plain);
   gl.bindBuffer(gl.ARRAY_BUFFER,buf);
-  gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aUv);gl.enableVertexAttribArray(aCol);
-  gl.enableVertexAttribArray(aNorm);
   gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,44,0);
   gl.vertexAttribPointer(aUv,2,gl.FLOAT,false,44,12);
   gl.vertexAttribPointer(aCol,3,gl.FLOAT,false,44,20);
@@ -3260,20 +3339,42 @@ const coarseMQ=matchMedia("(pointer:coarse)");
 let touchUsed=false;
 function isTouchUI(){return coarseMQ.matches||touchUsed||
   (navigator.maxTouchPoints>0&&matchMedia("(hover:none)").matches);}
+/* Integrated GPUs (Intel UHD/Iris, Mali, Adreno...) are fill-rate bound:
+   they get their own tier with capped resolution even on a "desktop". */
+let gpuTierCache=null;
+function gpuTier(){
+  if(gpuTierCache)return gpuTierCache;
+  let name="";
+  try{const ext=gl.getExtension("WEBGL_debug_renderer_info");
+    if(ext)name=String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)||"").toLowerCase();}catch(e){}
+  if(/swiftshader|llvmpipe|software/.test(name))gpuTierCache="weak";
+  else if(/intel|uhd|iris|mali|adreno|powervr|videocore/.test(name))gpuTierCache="igpu";
+  else gpuTierCache="desktop";
+  return gpuTierCache;}
 function deviceTier(){
   const mem=navigator.deviceMemory||0,cores=navigator.hardwareConcurrency||0;
   const smallSide=Math.min(screen.width||9999,screen.height||9999);
   if(coarseMQ.matches&&((mem&&mem<=3)||(cores&&cores<=4&&smallSide<=500)))return"weak";
   if(coarseMQ.matches)return"mobile";
-  return"desktop";}
+  return gpuTier();}
+/* Default quality by device: Medium almost everywhere (smooth 60 fps
+   first), Low on weak devices. The player can raise it in settings. */
+function autoQualityDefault(){
+  return deviceTier()==="weak"?"performance":"balanced";}
 let autoScale=1;
 function computeQuality(){
+  /* [dprCap, particles, maxPixels, grain, viewDist, liteShader] */
   const table={
-    cinematic:{desktop:[2,1,3700000,1],mobile:[1.75,.85,2600000,1],weak:[1.25,.5,1500000,0]},
-    balanced:{desktop:[1.5,.72,2600000,1],mobile:[1.5,.62,2000000,1],weak:[1.15,.4,1200000,0]},
-    performance:{desktop:[1.15,.45,1700000,0],mobile:[1.15,.4,1400000,0],weak:[1,.3,1000000,0]}};
-  const r=(table[SETTINGS.quality]||table.cinematic)[deviceTier()];
-  return{tier:deviceTier(),dprCap:r[0],particles:r[1],maxPixels:r[2],grain:!!r[3]};}
+    cinematic:{desktop:[1.5,.9,2600000,1,95,0],igpu:[1.25,.7,1900000,0,80,0],
+      mobile:[1.5,.7,2000000,0,75,0],weak:[1.15,.4,1200000,0,60,1]},
+    balanced:{desktop:[1.25,.6,1800000,0,78,0],igpu:[1.15,.5,1500000,0,68,0],
+      mobile:[1.25,.5,1500000,0,65,0],weak:[1,.32,1000000,0,55,1]},
+    performance:{desktop:[1,.35,1200000,0,60,1],igpu:[1,.3,1100000,0,55,1],
+      mobile:[1,.3,1100000,0,55,1],weak:[1,.22,850000,0,48,1]}};
+  const tier=deviceTier();
+  const r=(table[SETTINGS.quality]||table.balanced)[tier];
+  return{tier,dprCap:r[0],particles:r[1],maxPixels:r[2],grain:!!r[3],
+    viewDist:r[4],lite:!!r[5]};}
 let EFFQ=computeQuality();
 function viewportSize(){const vv=window.visualViewport;
   return{w:Math.max(1,Math.round(vv?vv.width:innerWidth)),
@@ -3295,24 +3396,44 @@ function resize(){const{w,h}=viewportSize();
 let resizeQueued=false;
 function scheduleResize(){if(resizeQueued)return;resizeQueued=true;
   requestAnimationFrame(()=>{resizeQueued=false;resize();});}
-function applyQuality(){EFFQ=computeQuality();
-  document.body.classList.toggle("low-fx",!EFFQ.grain);resize();}
+function applyQuality(resetPerf){
+  EFFQ=computeQuality();
+  if(resetPerf){perfStage=0;perfGood=0;applyPerfStage();}
+  document.body.classList.toggle("low-fx",!EFFQ.grain||perfStage>0);
+  resize();}
+/* FPS watchdog: checks every 0.5 s and sheds load in stages within a
+   second or two if the frame rate sags — particles, resolution, lite
+   shader (flashlight only), shorter view distance — then recovers one
+   stage at a time only after several seconds of headroom. */
 let perfAcc=0,perfFrames=0,perfGood=0,frameDtSm=1/60,particleScale=1;
+let perfStage=0,perfWarm=0,curFps=0;
+const PERF_STAGES=[ // [autoScale, particleScale]
+  [1,1],[.85,.45],[.72,.3],[.58,.22],[.45,.15]];
+function applyPerfStage(){
+  const s=PERF_STAGES[clamp(perfStage,0,PERF_STAGES.length-1)];
+  autoScale=s[0];particleScale=s[1];
+  document.body.classList.toggle("low-fx",!EFFQ.grain||perfStage>0);
+  resize();}
 function perfTick(rawDt){if(rawDt<=0||rawDt>.25||document.hidden)return;
-  frameDtSm=lerp(frameDtSm,rawDt,.08); // smoothed frame time for the watchdog
+  frameDtSm=lerp(frameDtSm,rawDt,.08);
+  perfWarm+=rawDt;
   perfAcc+=rawDt;perfFrames++;
-  if(perfAcc<1.2)return;
+  if(perfAcc<.5)return;
   const fps=perfFrames/perfAcc;perfAcc=0;perfFrames=0;
-  if(fps<45){perfGood=0;
-    /* shed load in order: particles first, then resolution, then grain */
-    if(particleScale>.3)particleScale=Math.max(.3,particleScale*.7);
-    if(autoScale>.45){autoScale=Math.max(.45,autoScale*.86);resize();}
-    document.body.classList.toggle("low-fx",!EFFQ.grain||autoScale<.72);}
-  else if(fps>57&&(autoScale<1||particleScale<1)){if(++perfGood>=2){
+  curFps=Math.round(fps);window.__ACCD_FPS=curFps;
+  const fm=$("fpsMeter");
+  if(fm&&!fm.classList.contains("hidden"))
+    fm.textContent=curFps+" FPS · "+SETTINGS.quality.toUpperCase()+
+      (perfStage>0?" · AUTO-"+perfStage:"");
+  if(perfWarm<1.5)return; // let shaders compile / first frames settle
+  if(fps<30&&perfStage<PERF_STAGES.length-1){
     perfGood=0;
-    if(autoScale<1){autoScale=Math.min(1,autoScale*1.08);resize();}
-    else particleScale=Math.min(1,particleScale*1.35);
-    document.body.classList.toggle("low-fx",!EFFQ.grain||autoScale<.72);}}
+    perfStage=Math.min(PERF_STAGES.length-1,perfStage+(fps<20?2:1));
+    applyPerfStage();}
+  else if(fps<45&&perfStage<2){
+    perfGood=0;perfStage++;applyPerfStage();}
+  else if(fps>58&&perfStage>0){
+    if(++perfGood>=6){perfGood=0;perfStage--;applyPerfStage();}}
   else perfGood=0;}
 addEventListener("resize",scheduleResize);
 addEventListener("orientationchange",()=>{setTimeout(resize,60);setTimeout(resize,320);});
@@ -4675,8 +4796,8 @@ function updateMonsterActor(m,dt,players){
     m.repath-=dt;
     if(m.repath<=0&&m.target&&!searching){
       m.path=findPath(m.x,m.z,m.target.x,m.target.z);m.pathI=0;
-      m.repath=(m.state==="chase"?.55:m.state==="investigate"?.9:1.8)
-        +(m.variant||0)*.07+Math.random()*.12;}
+      m.repath=((m.state==="chase"?.55:m.state==="investigate"?.9:1.8)
+        +(m.variant||0)*.07+Math.random()*.12)*(dP>34?1.9:1);}
     let tx=null,tz=null;
     if(m.path&&m.path.length){
       while(m.pathI<m.path.length-1&&
@@ -4833,7 +4954,15 @@ function updateMonsters(dt){
   const p=G.player,monsters=allMonsters();
   if(!p||!monsters.length)return;
   const players=allPlayers();
-  for(const m of monsters)updateMonsterActor(m,dt,players);
+  for(const m of monsters){
+    /* distant, non-chasing teachers think at 30 Hz with accumulated dt;
+       nearby/chasing ones always update every step */
+    const md=Math.hypot(m.x-p.x,m.z-p.z);
+    if(md>34&&m.state!=="chase"){
+      m.aiAcc=(m.aiAcc||0)+dt;
+      if(m.aiAcc<1/30)continue;
+      updateMonsterActor(m,m.aiAcc,players);m.aiAcc=0;
+    }else{m.aiAcc=0;updateMonsterActor(m,dt,players);}}
   const near=nearestMonsterTo(p.x,p.z);
   G.nearestMonster=near.monster;G.nearestMonsterDist=near.dist;
   G.monster=near.monster||monsters[0];
@@ -4850,13 +4979,18 @@ function updateMonsters(dt){
   G.heartTimer-=dt;
   if(dP<13.5&&G.heartTimer<=0){G.heartTimer=lerp(.46,1.04,dP/13.5);
     AU.heartbeat(clamp(1-dP/13.5,0,1)*.78);}
-  $("hurt").style.opacity=clamp((9.5-dP)/9.5,0,1)*.88*(anyChase?1:.42);
+  /* quantized DOM writes: style/text updates only when visibly changed,
+     never raw per-frame (a classic source of micro-stutter) */
+  const hurtOp=Math.round(clamp((9.5-dP)/9.5,0,1)*.88*(anyChase?1:.42)*50)/50;
+  if(hurtOp!==G._hurtOp){G._hurtOp=hurtOp;$("hurt").style.opacity=hurtOp;}
   const danger=$("dangerPulse");
   if(danger){
-    danger.textContent=near.monster?(near.monster.short+" "+t("isClose")):t("teacherClose");
+    const dTxt=near.monster?(near.monster.short+" "+t("isClose")):t("teacherClose");
+    if(dTxt!==G._dangerTxt){G._dangerTxt=dTxt;danger.textContent=dTxt;}
     const silentOnly=near.monster&&near.monster.def&&near.monster.def.ability==="silent";
-    danger.style.opacity=anyChase&&chaseNear<15?
-      clamp(1-chaseNear/15,0,1)*(.65+.35*Math.sin(G.time*7))*(silentOnly?.22:1):0;}
+    const dOp=Math.round((anyChase&&chaseNear<15?
+      clamp(1-chaseNear/15,0,1)*(.65+.35*Math.sin(G.time*7))*(silentOnly?.22:1):0)*25)/25;
+    if(dOp!==G._dangerOp){G._dangerOp=dOp;danger.style.opacity=dOp;}}
   /* Crowe, the lights killer: up close he murders your flashlight. */
   G.lightKillCd=(G.lightKillCd||0)-dt;
   const crowe=monsters.find(m=>m.def&&m.def.ability==="lights");
@@ -5590,7 +5724,7 @@ function humanTexSet(dyn,key,o){
     blind:charArr(dyn,"ch_blindfold",makeBlindfoldTex)};}
 
 /* ---- smooth tube geometry (muscle profiles, gradient shading) ---- */
-const SEGQ=()=>EFFQ.tier==="weak"?10:EFFQ.tier==="mobile"?14:18;
+const SEGQ=()=>EFFQ.tier==="weak"?10:(EFFQ.tier==="mobile"||EFFQ.tier==="igpu")?13:18;
 function tubeRings(arr,rings,seg,tint,opt){
   opt=opt||{};const uRep=opt.uRep||1;
   const ringVerts=rings.map(r=>{
@@ -6632,6 +6766,11 @@ function drawClassroomLobby(dyn,now,camX,camZ){
     quad(dyn[tex],[x-px,ny,z+.08-pz],[x+px,ny,z+.08+pz],
       [x+px,ny+.30,z+.08+pz],[x-px,ny+.30,z+.08-pz],1,1,[1.3,1.3,1.3]);}
 }
+const ZONE_TINTS={"GYM HALL":[.10,.30,.20],"CAFETERIA HALL":[.38,.22,.08],
+  "CENTRAL ATRIUM":[.24,.16,.38],"BUS BAY":[.16,.22,.30],
+  "COURTYARD GARDEN":[.10,.28,.14],"LIBRARY":[.30,.20,.10]};
+const ZONE_TINT_DEFAULT=[.10,.14,.20];
+let dynOrderCache=null,dynOrderCount=-1;
 function render(now){
   const p=G.player||spawnPlayer();
   let camX,camY,camZ,yaw,pitch,roll=0,flash=1,ambient=.2,fov=1.22;
@@ -6715,55 +6854,79 @@ function render(now){
   // Portrait screens get a wider vertical FOV so corridors stay readable
   // instead of collapsing into a narrow tunnel.
   if(asp<1.15)fov=Math.min(1.52,fov+(1.15-asp)*.48);
-  const mvp=mulMat(perspective(fov,asp,.07,185,MAT_P),
+  const viewDist=EFFQ.viewDist*(perfStage>=3?.78:1);
+  const mvp=mulMat(perspective(fov,asp,.07,viewDist+25,MAT_P),
     viewMat(camX,camY,camZ,yaw,pitch,roll,MAT_V),MAT_MVP);
   gl.clearColor(.006,.009,.013,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniformMatrix4fv(U.uMVP,false,mvp);
-  gl.uniform3f(U.uCam,camX,camY,camZ);
-  gl.uniform3f(U.uDir,Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
-  gl.uniform1f(U.uFlash,flash);
-  gl.uniform1f(U.uAmbient,ambient);
-  gl.uniform1f(U.uTime,now*.001);
-  gl.uniform1f(U.uLightning,G.lightning||0);
-  gl.uniform1f(U.uAlarm,G.alarm&&mode==="playing"?.13+.11*Math.sin(now*.009):0);
+  FU.mvp=mvp;FU.cam[0]=camX;FU.cam[1]=camY;FU.cam[2]=camZ;
+  FU.dir[0]=Math.sin(yaw)*Math.cos(pitch);FU.dir[1]=Math.sin(pitch);
+  FU.dir[2]=Math.cos(yaw)*Math.cos(pitch);
+  FU.flash=flash;FU.ambient=ambient;FU.time=now*.001;
+  FU.lightning=G.lightning||0;
+  FU.alarm=G.alarm&&mode==="playing"?.13+.11*Math.sin(now*.009):0;
+  curProg=null; // force uniform re-apply for this frame
   const nearLight=nearestMonsterTo(camX,camZ);
   const dM=mode==="playing"||mode==="paused"||mode==="note"||mode==="journal"?nearLight.dist:99;
   let flick=1;
   if(Math.random()<.010||(dM<10&&Math.random()<.085))flick=rand(.28,.72);
   if(G.power&&Math.random()<.004)flick=rand(.45,.8);
   G.flicker=lerp(G.flicker,flick,.55);
-  gl.uniform1f(U.uFlicker,G.flicker);
+  FU.flicker=G.flicker;
   if(AU.humGain)AU.humGain.gain.value=G.power?.010:.004;
   // dynamic point lights: objective, monster presence, generator/exit, cinematic accent
+  // (written into preallocated FU arrays — no per-frame allocations)
   const obj=objectiveTarget();
-  const flareLight=(G.flares||[]).slice().sort((a,b)=>
-    Math.hypot(a.x-camX,a.z-camZ)-Math.hypot(b.x-camX,b.z-camZ))[0];
+  let flareLight=null,flareD=1e9;
+  for(const f of (G.flares||[])){const d=(f.x-camX)*(f.x-camX)+(f.z-camZ)*(f.z-camZ);
+    if(d<flareD){flareD=d;flareLight=f;}}
   const decoyLight=(G.decoys||[])[0];
-  const lightData=[
-    [[obj.at[0],1.65,obj.at[1]],G.stage===7?[.12,1.15,.38]:[.95,.62,.16]],
-    [nearLight.monster?[nearLight.monster.x,2.0,nearLight.monster.z]:[46,2,20],
-      nearLight.monster&&nearLight.monster.state==="chase"?[.62,.035,.05]:[.10,.012,.018]],
-    flareLight?[[flareLight.x,.55,flareLight.z],[1.65,.48,.10]]:
-      decoyLight?[[decoyLight.x,.45,decoyLight.z],[.75,.10,.14]]:
-      [G.power?[35,1.8,49]:[46,2.6,61.5],G.power?[.22,.72,.34]:[.12,.42,.2]],
-    (()=>{ // accent light tinted by the place you are in
-      if((mode==="intro")&&G.cine&&G.cine.monster){
-        const m=G.cine.monster,a=m.def?m.def.accent:[.7,.1,.15];
-        return[[m.x,2.4,m.z],[a[0]*.55,a[1]*.55,a[2]*.55]];}
-      if(mode==="cover")return[[45.3,2.7,50.8],[.62,.07,.09]];
-      if(mode==="lobby")return[[0,3.1,.6],[.85,.66,.38]];
-      const zn=zoneAt(camX,camZ).name;
-      const tint={"GYM HALL":[.10,.30,.20],"CAFETERIA HALL":[.38,.22,.08],
-        "CENTRAL ATRIUM":[.24,.16,.38],"BUS BAY":[.16,.22,.30],
-        "COURTYARD GARDEN":[.10,.28,.14],"LIBRARY":[.30,.20,.10]}[zn]||[.10,.14,.20];
-      return[[camX+Math.sin(yaw)*5,2.5,camZ+Math.cos(yaw)*5],tint];})()];
-  lightData.forEach((l,i)=>{gl.uniform3f(U.uLightPos[i],l[0][0],l[0][1],l[0][2]);
-    gl.uniform3f(U.uLightCol[i],l[1][0],l[1][1],l[1][2]);});
-  if(mode!=="lobby")for(const k in staticBufs){
-    const transparent=k==="soft"||k==="stain";
-    if(transparent)gl.depthMask(false);
-    drawBatch(k,staticBufs[k].buf,staticBufs[k].count);
-    if(transparent)gl.depthMask(true);
+  const LP=FU.lightPos,LC=FU.lightCol;
+  LP[0][0]=obj.at[0];LP[0][1]=1.65;LP[0][2]=obj.at[1];
+  if(G.stage===7){LC[0][0]=.12;LC[0][1]=1.15;LC[0][2]=.38;}
+  else{LC[0][0]=.95;LC[0][1]=.62;LC[0][2]=.16;}
+  if(nearLight.monster){LP[1][0]=nearLight.monster.x;LP[1][1]=2.0;LP[1][2]=nearLight.monster.z;}
+  else{LP[1][0]=46;LP[1][1]=2;LP[1][2]=20;}
+  if(nearLight.monster&&nearLight.monster.state==="chase"){LC[1][0]=.62;LC[1][1]=.035;LC[1][2]=.05;}
+  else{LC[1][0]=.10;LC[1][1]=.012;LC[1][2]=.018;}
+  if(flareLight){LP[2][0]=flareLight.x;LP[2][1]=.55;LP[2][2]=flareLight.z;
+    LC[2][0]=1.65;LC[2][1]=.48;LC[2][2]=.10;}
+  else if(decoyLight){LP[2][0]=decoyLight.x;LP[2][1]=.45;LP[2][2]=decoyLight.z;
+    LC[2][0]=.75;LC[2][1]=.10;LC[2][2]=.14;}
+  else if(G.power){LP[2][0]=35;LP[2][1]=1.8;LP[2][2]=49;LC[2][0]=.22;LC[2][1]=.72;LC[2][2]=.34;}
+  else{LP[2][0]=46;LP[2][1]=2.6;LP[2][2]=61.5;LC[2][0]=.12;LC[2][1]=.42;LC[2][2]=.2;}
+  // accent light tinted by the place you are in
+  if(mode==="intro"&&G.cine&&G.cine.monster){
+    const m=G.cine.monster,a=m.def?m.def.accent:[.7,.1,.15];
+    LP[3][0]=m.x;LP[3][1]=2.4;LP[3][2]=m.z;
+    LC[3][0]=a[0]*.55;LC[3][1]=a[1]*.55;LC[3][2]=a[2]*.55;}
+  else if(mode==="cover"){LP[3][0]=45.3;LP[3][1]=2.7;LP[3][2]=50.8;
+    LC[3][0]=.62;LC[3][1]=.07;LC[3][2]=.09;}
+  else if(mode==="lobby"){LP[3][0]=0;LP[3][1]=3.1;LP[3][2]=.6;
+    LC[3][0]=.85;LC[3][1]=.66;LC[3][2]=.38;}
+  else{const zn=zoneAt(camX,camZ).name;
+    const tint=ZONE_TINTS[zn]||ZONE_TINT_DEFAULT;
+    LP[3][0]=camX+Math.sin(yaw)*5;LP[3][1]=2.5;LP[3][2]=camZ+Math.cos(yaw)*5;
+    LC[3][0]=tint[0];LC[3][1]=tint[1];LC[3][2]=tint[2];}
+  /* Static world: only chunks within view distance and not behind the
+     camera. Opaque pass first with blending off (early-depth culling),
+     then the transparent glow/stain chunks. */
+  if(mode!=="lobby"){
+    const fx=Math.sin(yaw),fz=Math.cos(yaw);
+    gl.disable(gl.BLEND);gl.depthMask(true);
+    for(const c of staticChunks){
+      if(c.transparent)continue;
+      const dx=c.cx-camX,dz=c.cz-camZ;
+      if(dx*fx+dz*fz<-c.r)continue; // behind camera
+      if(dx*dx+dz*dz>(viewDist+c.r)*(viewDist+c.r))continue;
+      drawBatch(c.tex,c.buf,c.count,false);}
+    gl.enable(gl.BLEND);gl.depthMask(false);
+    for(const c of staticChunks){
+      if(!c.transparent)continue;
+      const dx=c.cx-camX,dz=c.cz-camZ;
+      if(dx*fx+dz*fz<-c.r)continue;
+      if(dx*dx+dz*dz>(viewDist+c.r)*(viewDist+c.r))continue;
+      drawBatch(c.tex,c.buf,c.count,true);}
+    gl.depthMask(true);gl.disable(gl.BLEND);
   }
   const dyn=DYN_POOL; // pooled vertex arrays, reused every frame
   for(const k in dyn)dyn[k].length=0;
@@ -6798,17 +6961,23 @@ function render(now){
       const d=Math.hypot(m.x-camX,m.z-camZ);
       if(d>10&&d<62)drawMonster(dyn,m,now);}
   }else if(allMonsters().length||mode==="playing"||mode==="spectate"||mode==="dead"){
-    // draw far teachers first; skip only the truly distant ones on weak devices
-    const sorted=allMonsters().slice().sort((a,b)=>
-      Math.hypot(b.x-camX,b.z-camZ)-Math.hypot(a.x-camX,a.z-camZ));
-    for(const m of sorted){
+    // distance-culled + LOD: distant teachers cost a fraction of the
+    // geometry build, and beyond view distance they are fog anyway
+    const actorDist=viewDist*.92;
+    for(const m of allMonsters()){
       const d=Math.hypot(m.x-camX,m.z-camZ);
-      if(d>62&&EFFQ.tier==="weak")continue;
+      if(d>actorDist)continue;
+      DETAIL=d<14?1:d<28?.62:.45;
       drawMonster(dyn,m,now);}
+    DETAIL=1;
     for(const id in G.remotes){const r=G.remotes[id];
+      const rd=Math.hypot(r.x-camX,r.z-camZ);
+      if(rd>actorDist)continue;
+      DETAIL=rd<14?1:rd<28?.62:.45;
       drawCharacter(dyn,r.x,r.z,r.yaw||0,SKINS[r.skin||0],r.anim||0,r.crouch,
         {run:(r.speed||0)>4.2,speed:r.speed||0,amp:r.ampSm,crouchAmt:r.crouchSm,
          talk:vcTalk(id)});
+      DETAIL=1;
       const tex=ensureNameTex(r.name,SKINS[r.skin||0].css);
       dyn[tex]=dyn[tex]||[];
       const dx=camX-r.x,dz=camZ-r.z,d=Math.max(Math.hypot(dx,dz),.01);
@@ -6820,12 +6989,15 @@ function render(now){
   }
   if(mode==="playing")drawToolViewmodel(dyn,camX,camY,camZ,yaw,pitch,now);
   drawParticles(dyn,camX,camY,camZ,yaw,now,mode==="ending");
-  const order=Object.keys(dyn).sort((a,b)=>{
-    const rank=k=>k==="rainTex"?3:k==="soft"?2:k.startsWith("nm_")?1:0;
-    return rank(a)-rank(b);});
-  for(const k of order){const arr=dyn[k];if(!arr.length)continue;
+  const dynKeys=Object.keys(dyn);
+  if(dynKeys.length!==dynOrderCount){dynOrderCount=dynKeys.length;
+    dynOrderCache=dynKeys.sort((a,b)=>{
+      const rank=k=>k==="rainTex"?3:k==="soft"?2:k.startsWith("nm_")?1:0;
+      return rank(a)-rank(b);});}
+  for(const k of dynOrderCache){const arr=dyn[k];if(!arr||!arr.length)continue;
     const transparent=k==="soft"||k==="rainTex"||k.startsWith("nm_");
-    if(transparent)gl.depthMask(false);
+    if(transparent){gl.enable(gl.BLEND);gl.depthMask(false);}
+    else gl.disable(gl.BLEND);
     /* pooled Float32Array + grow-only GL buffer: no per-frame allocation
        or buffer realloc, just a sub-data upload of the used range */
     let pool=DYN_F32[k];
@@ -6839,8 +7011,9 @@ function render(now){
       dynBufCap=Math.max(arr.length,Math.ceil(dynBufCap*1.6));
       gl.bufferData(gl.ARRAY_BUFFER,dynBufCap*4,gl.DYNAMIC_DRAW);}
     gl.bufferSubData(gl.ARRAY_BUFFER,0,pool.subarray(0,arr.length));
-    drawBatch(k,dynBuf,arr.length/11);
+    drawBatch(k,dynBuf,arr.length/11,transparent);
     if(transparent)gl.depthMask(true);}
+  gl.disable(gl.BLEND);
 }
 
 /* ---------------- MAIN LOOP ---------------- */
@@ -6869,7 +7042,9 @@ function loop(now){requestAnimationFrame(loop);
   if(G.mode==="playing"){
     SAVE.stats.playtime+=dt;
     autosaveT+=dt;if(autosaveT>=5){autosaveT=0;saveCheckpoint();}
-    const subSteps=dt>1/45?2:1,sdt=dt/subSteps;
+    /* fixed-size simulation steps (~60 Hz) regardless of frame rate,
+       so movement/AI cost and feel stay identical at 30 or 120 fps */
+    const subSteps=clamp(Math.ceil(dt*60),1,3),sdt=dt/subSteps;
     for(let i=0;i<subSteps;i++){updatePlayer(sdt);updateMonsters(sdt);}
     antiCheatTick(dt);
     interpActors(dt);
@@ -6903,7 +7078,7 @@ requestAnimationFrame(loop);
 
 /* ---------------- MENU / PROFILE ---------------- */
 const SAVE={
-  name:"Student",skin:0,lang:"en",volume:.85,mic:false,voice:true,music:true,sensitivity:1,smoothing:.65,difficulty:"normal",quality:"cinematic",
+  name:"Student",skin:0,lang:"en",volume:.85,mic:false,voice:true,music:true,sensitivity:1,smoothing:.65,difficulty:"normal",quality:"balanced",perfV:0,showFps:true,
   checkpoint:null,chapters:{},achievements:{},
   support:{deviceId:"",tickets:[],queue:[],activeId:""},
   stats:{playtime:0,deaths:0,escapes:0,runs:0,multiplayer:0,bestTime:null,maxNoise:0,chasesSurvived:0}};
@@ -6974,6 +7149,8 @@ function loadSave(){
   if(Number.isFinite(d.smoothing))SAVE.smoothing=clamp(d.smoothing,0,1);
   if(DIFFS[d.difficulty])SAVE.difficulty=d.difficulty;
   if(["cinematic","balanced","performance"].indexOf(d.quality)>=0)SAVE.quality=d.quality;
+  if(Number.isFinite(d.perfV))SAVE.perfV=d.perfV;
+  if(typeof d.showFps==="boolean")SAVE.showFps=d.showFps;
   if(d.checkpoint&&typeof d.checkpoint==="object"&&Number.isInteger(d.checkpoint.stage)
      &&d.checkpoint.stage>=0&&d.checkpoint.stage<OBJECTIVES.length){
     let st=d.checkpoint.stage;
@@ -7019,7 +7196,12 @@ function loadSave(){
     if(Number.isFinite(d.stats.bestTime)&&d.stats.bestTime>0)SAVE.stats.bestTime=d.stats.bestTime;}}
 function applySaveToMenu(){
   $("nameIn").value=SAVE.name;{const n2=$("nameIn2");if(n2)n2.value=SAVE.name;}
+  /* v1.3.0 perf migration: old saves defaulted to Cinematic (the main
+     stutter cause on integrated GPUs). One-time switch to the
+     auto-detected quality; any later manual choice is respected. */
+  if(!(SAVE.perfV>=2)){SAVE.quality=autoQualityDefault();SAVE.perfV=2;persistSave(true);}
   SETTINGS.difficulty=SAVE.difficulty;SETTINGS.quality=SAVE.quality;
+  syncFpsBtn();
   SETTINGS.sensitivity=SAVE.sensitivity;SETTINGS.smoothing=SAVE.smoothing;
   document.querySelectorAll("#difficultySeg .seg").forEach(x=>
     x.classList.toggle("sel",x.dataset.diff===SAVE.difficulty));
@@ -7368,8 +7550,18 @@ document.querySelectorAll("#difficultySeg .seg").forEach(b=>b.addEventListener("
   if(typeof publishPublicRoom==="function")publishPublicRoom();}));
 document.querySelectorAll("#qualitySeg .seg").forEach(b=>b.addEventListener("click",()=>{
   AU.init();AU.click();SETTINGS.quality=b.dataset.quality;SAVE.quality=b.dataset.quality;
+  SAVE.perfV=2; // explicit choice: never auto-migrated again
   document.querySelectorAll("#qualitySeg .seg").forEach(x=>x.classList.toggle("sel",x===b));
-  applyQuality();persistSave(true);}));
+  applyQuality(true);persistSave(true);}));
+function syncFpsBtn(){
+  const on=SAVE.showFps!==false;
+  const fm=$("fpsMeter");if(fm)fm.classList.toggle("hidden",!on);
+  const b=$("fpsBtn"),st=$("fpsState");
+  if(b)b.classList.toggle("on",on);
+  if(st)st.textContent=on?t("onWord"):t("offWord");}
+$("fpsBtn").addEventListener("click",()=>{
+  AU.init();AU.click();SAVE.showFps=!(SAVE.showFps!==false);
+  syncFpsBtn();persistSave(true);});
 $("musicBtn").addEventListener("click",()=>{AU.init();AU.click();
   AU.setMusicOn(!AU.musicOn);
   if(AU.musicOn)toast(t("themeOn"),2600);});
@@ -7392,7 +7584,8 @@ $("resetSaveBtn").addEventListener("click",()=>{
   $("resetYesBtn").addEventListener("click",()=>{
     saveSuspended++;
     SAVE.name="Student";SAVE.skin=0;SAVE.volume=.85;SAVE.mic=false;SAVE.voice=true;SAVE.music=true;
-    SAVE.sensitivity=1;SAVE.smoothing=.65;SAVE.difficulty="normal";SAVE.quality="cinematic";
+    SAVE.sensitivity=1;SAVE.smoothing=.65;SAVE.difficulty="normal";
+    SAVE.quality=autoQualityDefault();SAVE.perfV=2;SAVE.showFps=true;
     SAVE.checkpoint=null;SAVE.chapters={};SAVE.achievements={};SAVE.stats=freshStats();
     SAVE.support={deviceId:"",tickets:[],queue:[],activeId:""};
     G.deaths=0;if(MIC.on)disableMic();

@@ -887,14 +887,14 @@
     font-size:12px;font-weight:900;letter-spacing:1.6px;backdrop-filter:blur(6px)}
   #supportBtn:hover{border-color:#ffd166;background:rgba(92,13,26,.8)}
   [dir="rtl"] #supportBtn{left:auto;right:calc(12px + var(--sar))}
-  #supportPanel{position:fixed;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;
+  #supportPanel{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;
     padding:16px;background:rgba(2,3,4,.78);backdrop-filter:blur(5px)}
   .supportCard{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;
     background:linear-gradient(180deg,#10161c,#080c10);border:1px solid rgba(255,209,102,.3);
     border-radius:16px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.8)}
   .supportCard h2{margin:0 0 6px;font-family:Georgia,serif;letter-spacing:2px}
   .supportCard p{color:#b9bec3;font-size:14px;line-height:1.55;margin:0 0 12px}
-  #supportMsgs{display:grid;gap:8px;margin-bottom:12px}
+  #supportMsgs{display:grid;gap:8px;margin-bottom:12px;max-height:38dvh;overflow-y:auto;padding-inline-end:2px}
   .supportMsg{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
     border-radius:11px;padding:10px 12px;color:#e8e6df;font-size:14px;line-height:1.5;word-break:break-word}
   .supportMsg b{color:#ffd166}
@@ -906,6 +906,30 @@
   .supportRow .mp{flex:1;width:auto;margin-top:0}
   #supportImgPreview{max-width:100%;border-radius:10px;margin-top:10px;display:none}
   #supportStatus{color:#ffd166;font-size:13px;font-weight:700;min-height:18px;margin-top:10px;line-height:1.5}
+  #supportBadge{display:none;min-width:20px;height:20px;padding:0 5px;border-radius:999px;
+    background:#ff2e43;color:#fff;font-size:11px;font-weight:900;line-height:20px;text-align:center}
+  #supportBadge.show{display:inline-block}
+  .supportMsg.mine{border-color:rgba(255,209,102,.4)}
+  .supportMsg.theirs{background:rgba(92,13,26,.35)}
+  .supportMsg.ai{background:rgba(20,60,80,.35)}
+  .supportQueuedTag{display:inline-block;margin-inline-start:8px;padding:1px 8px;border-radius:999px;
+    background:rgba(255,209,102,.16);color:#ffd166;font-size:11px;font-weight:800}
+  body.banned #supportBtn{z-index:46}
+  body.in-game #supportBtn{display:none}
+  body.in-game.banned #supportBtn{display:flex}
+  #supportList{display:grid;gap:8px;margin-bottom:12px;max-height:44dvh;overflow-y:auto}
+  .supportConv{display:flex;align-items:center;gap:10px;width:100%;text-align:start;cursor:pointer;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:11px;
+    padding:11px 12px;color:#e8e6df;font:inherit}
+  .supportConv:hover{border-color:rgba(255,209,102,.55)}
+  .supportConv .scMain{flex:1;min-width:0}
+  .supportConv .scPreview{display:block;font-size:14px;font-weight:700;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .supportConv .scMeta{display:block;font-size:12px;color:#9aa3ab;margin-top:2px}
+  .supportConv .scUnread{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#ff2e43;
+    color:#fff;font-size:12px;font-weight:900;line-height:22px;text-align:center}
+  .supportEmpty{color:#9aa3ab;font-size:14px;line-height:1.55;padding:6px 2px}
+  #supportBackBtn{width:auto;margin:0 0 10px}
   #banScreen{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
     padding:22px;background:rgba(2,3,6,.97);text-align:center}
   #banScreen h2{color:#ff2e43;font-family:Georgia,serif;font-size:clamp(34px,8vw,54px);margin:0 0 12px}
@@ -987,22 +1011,31 @@
 
 <button id="supportBtn" type="button" aria-label="Support">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="2" y="13" width="4" height="7" rx="2"/><rect x="18" y="13" width="4" height="7" rx="2"/><path d="M20 20a3 3 0 0 1-3 2h-3"/><rect x="11" y="20" width="4" height="3" rx="1.5"/></svg>
-  <span data-i18n="supportWord">SUPPORT</span></button>
+  <span data-i18n="supportWord">SUPPORT</span><span id="supportBadge"></span></button>
 <div id="supportPanel" class="hidden" role="dialog" aria-label="Support chat">
   <div class="supportCard">
     <h2 data-i18n="supportTitle">Support</h2>
     <p data-i18n="supportHint">Tell us what happened. You can attach a picture or a voice note.</p>
-    <div id="supportMsgs"></div>
-    <textarea id="supportText" data-i18n-ph="supportPh" placeholder="Write your message…"></textarea>
-    <img id="supportImgPreview" alt="">
-    <audio id="supportAudioPreview" controls class="hidden"></audio>
-    <input type="file" id="supportFile" accept="image/*" class="hidden">
+    <div id="supportListWrap">
+      <div id="supportList"></div>
+      <button class="play" id="supportNewBtn" type="button" data-i18n="supportNew">＋ NEW TICKET</button>
+    </div>
+    <div id="supportThreadWrap" class="hidden">
+      <button class="mp" id="supportBackBtn" type="button" data-i18n="supportBack">ALL CONVERSATIONS</button>
+      <div id="supportMsgs"></div>
+      <textarea id="supportText" data-i18n-ph="supportPh" placeholder="Write your message…"></textarea>
+      <img id="supportImgPreview" alt="">
+      <audio id="supportAudioPreview" controls class="hidden"></audio>
+      <input type="file" id="supportFile" accept="image/*" class="hidden">
+      <div class="supportRow">
+        <button class="mp" id="supportImgBtn" type="button" data-i18n="supportImage">IMAGE</button>
+        <button class="mp" id="supportVoiceBtn" type="button" data-i18n="supportVoice">VOICE NOTE</button>
+      </div>
+      <button class="play" id="supportSendBtn" type="button" data-i18n="supportSend">SEND</button>
+    </div>
     <div class="supportRow">
-      <button class="mp" id="supportImgBtn" type="button" data-i18n="supportImage">IMAGE</button>
-      <button class="mp" id="supportVoiceBtn" type="button" data-i18n="supportVoice">VOICE NOTE</button>
       <button class="mp" id="supportCloseBtn" type="button" data-i18n="supportClose">CLOSE</button>
     </div>
-    <button class="play" id="supportSendBtn" type="button" data-i18n="supportSend">SEND</button>
     <div id="supportStatus"></div>
   </div>
 </div>
@@ -1401,9 +1434,9 @@
    ================================================================ */
 const $=id=>document.getElementById(id);
 /* ACCD version. Bump VERSION on EVERY build and publish, next to ACCD.html
-   on GitHub Pages, a version.json like {"version":"1.1.0"} with the same
+   on GitHub Pages, a version.json like {"version":"1.2.0"} with the same
    string — installed copies compare it on launch and self-update. */
-const VERSION="1.1.0";
+const VERSION="1.2.0";
 (function autoUpdate(){
   try{
     if(!navigator.onLine)return;
@@ -1682,6 +1715,12 @@ Object.assign(I18N.es,{"tipsWord":"CONSEJO","tip1":"Si estás solo, no estés tr
 Object.assign(I18N.en,{"supportWord":"SUPPORT","supportTitle":"Support","supportHint":"Tell us what happened. You can attach a picture or a voice note.","supportPh":"Write your message…","supportSend":"SEND","supportImage":"IMAGE","supportVoice":"VOICE NOTE","supportStop":"STOP","supportClose":"CLOSE","supportOffline":"Support is not connected yet — your message is kept here as a draft and was not sent.","supportSent":"Message sent to support. Thank you!","supportFailed":"Sending failed — check your connection and try again.","supportRecording":"Recording… tap STOP when done.","supportMicFail":"Microphone is unavailable for a voice note.","supportYou":"You","bannedTitle":"You are banned","bannedBody":"You are banned. {days} day(s) and {hours} hour(s) remaining.","modFiltered":"That text was filtered by moderation.","voiceChatOn":"Voice chat on — everyone in the room can hear you.","voiceChatMic":"Turn the microphone on to talk with the room."});
 Object.assign(I18N.ar,{"supportWord":"الدعم","supportTitle":"الدعم الفني","supportHint":"علّمنا وش صار. تقدر ترفق صورة أو رسالة صوتية.","supportPh":"اكتب رسالتك…","supportSend":"إرسال","supportImage":"صورة","supportVoice":"رسالة صوتية","supportStop":"إيقاف","supportClose":"إغلاق","supportOffline":"الدعم غير مربوط بعد — رسالتك محفوظة هنا كمسودة وما انرسلت.","supportSent":"انرسلت رسالتك للدعم. شكرًا لك!","supportFailed":"فشل الإرسال — تأكد من اتصالك وحاول مرة ثانية.","supportRecording":"جارٍ التسجيل… اضغط إيقاف إذا خلصت.","supportMicFail":"المايك غير متاح للرسالة الصوتية.","supportYou":"أنت","bannedTitle":"أنت محظور","bannedBody":"أنت محظور. باقي {days} يوم و{hours} ساعة.","modFiltered":"تمت فلترة ذاك النص بواسطة الإشراف.","voiceChatOn":"الشات الصوتي شغّال — كل اللي في الروم يسمعونك.","voiceChatMic":"شغّل المايك عشان تتكلم مع اللي في الروم."});
 Object.assign(I18N.es,{"supportWord":"SOPORTE","supportTitle":"Soporte","supportHint":"Cuéntanos qué pasó. Puedes adjuntar una imagen o una nota de voz.","supportPh":"Escribe tu mensaje…","supportSend":"ENVIAR","supportImage":"IMAGEN","supportVoice":"NOTA DE VOZ","supportStop":"DETENER","supportClose":"CERRAR","supportOffline":"El soporte aún no está conectado — tu mensaje quedó como borrador y no se envió.","supportSent":"Mensaje enviado a soporte. ¡Gracias!","supportFailed":"El envío falló — revisa tu conexión e inténtalo otra vez.","supportRecording":"Grabando… toca DETENER al terminar.","supportMicFail":"El micrófono no está disponible para una nota de voz.","supportYou":"Tú","bannedTitle":"Estás baneado","bannedBody":"Estás baneado. Quedan {days} día(s) y {hours} hora(s).","modFiltered":"Ese texto fue filtrado por moderación.","voiceChatOn":"Chat de voz activado — todos en la sala pueden oírte.","voiceChatMic":"Activa el micrófono para hablar con la sala."});
+Object.assign(I18N.en,{"supportHint":"Message support from inside the game — text, picture or voice note. Replies appear right here.","supportOwner":"Support","supportAI":"Support assistant","supportQueued":"{n} message(s) queued — they send automatically when the connection returns.","supportOffline":"Support is not connected yet — {n} message(s) saved in the game, sent automatically once it connects.","supportNotConnected":"Support is not connected yet. Write anyway — your message is saved in the game and sends automatically once support connects.","supportConnected":"Connected — replies from support appear right here.","supportSending":"Sending…","supportUnreachable":"Can't reach support right now — your messages stay saved here and retry automatically.","supportQueuedTag":"queued","supportNewReply":"Support replied — tap SUPPORT to read it.","supportClosed":"That ticket was closed. Send a new message to open a new one.","bannedBody":"You are banned. {days} day(s), {hours} hour(s) and {minutes} minute(s) remaining."});
+Object.assign(I18N.ar,{"supportHint":"راسل الدعم من داخل اللعبة — نص أو صورة أو فويس. الردود تطلع هنا مباشرة.","supportOwner":"الدعم","supportAI":"مساعد الدعم","supportQueued":"{n} رسالة بالانتظار — بتنرسل تلقائيًا أول ما يرجع الاتصال.","supportOffline":"الدعم غير مربوط بعد — {n} رسالة محفوظة داخل اللعبة وبتنرسل تلقائيًا أول ما يتصل.","supportNotConnected":"الدعم غير مربوط بعد. اكتب على أي حال — رسالتك تنحفظ داخل اللعبة وتنرسل تلقائيًا أول ما يتصل الدعم.","supportConnected":"متصل — ردود الدعم تطلع هنا مباشرة.","supportSending":"جارٍ الإرسال…","supportUnreachable":"ما قدرنا نوصل للدعم الحين — رسائلك محفوظة هنا وتُعاد محاولتها تلقائيًا.","supportQueuedTag":"بالانتظار","supportNewReply":"الدعم رد عليك — اضغط الدعم عشان تقرا الرد.","supportClosed":"انقفلت ذيك التذكرة. ارسل رسالة جديدة عشان تفتح وحدة جديدة.","bannedBody":"أنت محظور. باقي لك {days} يوم و{hours} ساعة و{minutes} دقيقة."});
+Object.assign(I18N.es,{"supportHint":"Escribe a soporte desde dentro del juego — texto, imagen o nota de voz. Las respuestas aparecen aquí.","supportOwner":"Soporte","supportAI":"Asistente de soporte","supportQueued":"{n} mensaje(s) en cola — se envían automáticamente cuando vuelva la conexión.","supportOffline":"El soporte aún no está conectado — {n} mensaje(s) guardados en el juego; se enviarán al conectarse.","supportNotConnected":"El soporte aún no está conectado. Escribe igual — tu mensaje se guarda en el juego y se envía automáticamente al conectarse.","supportConnected":"Conectado — las respuestas de soporte aparecen aquí.","supportSending":"Enviando…","supportUnreachable":"No se puede contactar a soporte ahora — tus mensajes quedan guardados y se reintentan automáticamente.","supportQueuedTag":"en cola","supportNewReply":"Soporte respondió — toca SOPORTE para leerlo.","supportClosed":"Ese ticket se cerró. Envía un mensaje nuevo para abrir otro.","bannedBody":"Estás baneado. Quedan {days} día(s), {hours} hora(s) y {minutes} minuto(s)."});
+Object.assign(I18N.en,{"supportNew":"＋ NEW TICKET","supportBack":"ALL CONVERSATIONS","supportEmpty":"No conversations yet — start a new ticket and support replies right here in the game.","supportClosedTag":"closed","supportPhoto":"Photo","supportVoiceMsg":"Voice note","supportConvMeta":"{date}","supportQueuedCount":"{n} queued"});
+Object.assign(I18N.ar,{"supportNew":"＋ تذكرة جديدة","supportBack":"كل المحادثات","supportEmpty":"ما عندك محادثات بعد — افتح تذكرة جديدة وردود الدعم توصلك هنا داخل اللعبة.","supportClosedTag":"مقفلة","supportPhoto":"صورة","supportVoiceMsg":"رسالة صوتية","supportConvMeta":"{date}","supportQueuedCount":"{n} بالانتظار"});
+Object.assign(I18N.es,{"supportNew":"＋ NUEVO TICKET","supportBack":"TODAS LAS CONVERSACIONES","supportEmpty":"Aún no hay conversaciones — abre un ticket nuevo y soporte responde aquí en el juego.","supportClosedTag":"cerrado","supportPhoto":"Foto","supportVoiceMsg":"Nota de voz","supportConvMeta":"{date}","supportQueuedCount":"{n} en cola"});
 Object.assign(I18N.en,{ashRipped:"Mrs. Ash ripped your hiding place open!",nameSave:"SAVE NAME",nameSaved:"Name saved: {name}",yourName:"PLAYER NAME"});
 Object.assign(I18N.ar,{ashRipped:"السيدة آش فتحت مكان اختبائك بالقوة!",nameSave:"حفظ الاسم",nameSaved:"انحفظ الاسم: {name}",yourName:"اسم اللاعب"});
 Object.assign(I18N.es,{ashRipped:"¡La Sra. Ash abrió tu escondite a la fuerza!",nameSave:"GUARDAR NOMBRE",nameSaved:"Nombre guardado: {name}",yourName:"NOMBRE DEL JUGADOR"});
@@ -1697,6 +1736,7 @@ function applyLanguage(lang){
   document.querySelectorAll("#langSeg .seg").forEach(b=>
     b.classList.toggle("sel",b.dataset.lang===lang));
   if(typeof refreshSaveNote==="function")refreshSaveNote();
+  try{renderSupport();}catch(e){/* support not initialised yet */}
   if(typeof updateInventoryUI==="function"&&typeof G!=="undefined"&&G.tools)updateInventoryUI();
   if(typeof updateLobbyUI==="function"&&typeof G!=="undefined"&&G.mode==="lobby")updateLobbyUI();
   if(typeof updateObjective==="function"&&typeof G!=="undefined"&&G.player)updateObjective();
@@ -1733,7 +1773,11 @@ function applyLanguage(lang){
 const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null,musicGain:null,musicOn:true,musicMode:"menu",musicIntensity:0,musicStep:0,nextMusic:0,
   init(){ if(this.ctx){ if(this.ctx.state==="suspended")this.ctx.resume(); return; }
     const C=window.AudioContext||window.webkitAudioContext; if(!C)return;
-    const c=this.ctx=new C();
+    /* "playback" latency hint = larger hardware buffer, far fewer
+       dropouts/glitches when a frame stalls; scheduling lookahead
+       below covers the extra output latency. */
+    let c; try{c=new C({latencyHint:"playback"});}catch(e){c=new C();}
+    this.ctx=c;
     const comp=c.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=8;
     comp.connect(c.destination);
     this.master=c.createGain(); this.master.gain.value=this.vol; this.master.connect(comp);
@@ -1741,6 +1785,12 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
     let last=0; for(let i=0;i<len;i++){const w=Math.random()*2-1; last=(last+.02*w)/1.02; d[i]=w*.55+last*2.2;}
     this.noiseBuf=buf;
     this.startAmbient(); this.startChase(); this.startMusic();
+    /* Music/chase scheduling runs on its own timer, not requestAnimationFrame,
+       so a stalled frame can no longer starve the audio lookahead. */
+    if(!this.schedTimer)this.schedTimer=setInterval(()=>{
+      if(!this.ctx||this.ctx.state!=="running")return;
+      this.tickMusic();this.tickChase(this.chaseIntensity||0);
+    },25);
     $("soundState").textContent=t("soundOn");
   },
   setVol(v){this.vol=v; if(this.master)this.master.gain.setTargetAtTime(v,this.ctx.currentTime,.03);
@@ -1748,19 +1798,26 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
     if(typeof SAVE!=="undefined"){SAVE.volume=v;persistSave(true);}},
   env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(peak,.0002),t+a);
     g.gain.exponentialRampToValueAtTime(.0001,t+a+dec);},
-  tone(type,f0,f1,dur,peak,pan,dest){ if(!this.ctx)return; const c=this.ctx,t=c.currentTime;
+  voiceGate(){this.voices=(this.voices||0)+1;
+    if(this.voices>56){this.voices--;return false;}return true;},
+  voiceDone(){this.voices=Math.max(0,(this.voices||1)-1);},
+  tone(type,f0,f1,dur,peak,pan,dest){ if(!this.ctx||!this.voiceGate())return; const c=this.ctx,t=c.currentTime;
     const o=c.createOscillator(),g=c.createGain(); o.type=type;
     o.frequency.setValueAtTime(f0,t); if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t+dur);
     this.env(g,t,.012,peak,dur); let out=g;
     if(pan!==undefined&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);out=p;}
-    o.connect(g); out.connect(dest||this.master); o.start(t); o.stop(t+dur+.1); },
-  noise(dur,peak,fType,freq,q,pan,dest,freqEnd){ if(!this.ctx)return; const c=this.ctx,t=c.currentTime;
+    o.connect(g); out.connect(dest||this.master);
+    o.onended=()=>{this.voiceDone();try{o.disconnect();out.disconnect();}catch(e){}};
+    o.start(t); o.stop(t+dur+.1); },
+  noise(dur,peak,fType,freq,q,pan,dest,freqEnd){ if(!this.ctx||!this.voiceGate())return; const c=this.ctx,t=c.currentTime;
     const s=c.createBufferSource(); s.buffer=this.noiseBuf; s.loop=true; s.playbackRate.value=rand(.85,1.15);
     const f=c.createBiquadFilter(); f.type=fType; f.frequency.setValueAtTime(freq,t); f.Q.value=q||.8;
     if(freqEnd)f.frequency.exponentialRampToValueAtTime(freqEnd,t+dur);
     const g=c.createGain(); this.env(g,t,.01,peak,dur);
     let out=g; if(pan!==undefined&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);out=p;}
-    s.connect(f); f.connect(g); out.connect(dest||this.master); s.start(t,rand(0,1.5)); s.stop(t+dur+.1); },
+    s.connect(f); f.connect(g); out.connect(dest||this.master);
+    s.onended=()=>{this.voiceDone();try{s.disconnect();out.disconnect();}catch(e){}};
+    s.start(t,rand(0,1.5)); s.stop(t+dur+.1); },
   startAmbient(){ const c=this.ctx;
     this.ambGain=c.createGain(); this.ambGain.gain.value=.5; this.ambGain.connect(this.master);
     // deep building drone
@@ -1794,11 +1851,15 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
     this.chaseStep=0; this.nextChase=c.currentTime+.1;
     // scheduler runs in game loop via AU.tick()
   },
-  tickChase(intensity){ if(!this.ctx)return; const c=this.ctx;
-    this.chaseGain.gain.setTargetAtTime(intensity*.9,c.currentTime,.25);
-    if(intensity<=0.01)return;
+  tickChase(intensity){ this.chaseIntensity=intensity;
+    if(!this.ctx||!this.chaseGain)return; const c=this.ctx;
+    const target=Math.round(intensity*.9*50)/50;
+    if(this._chaseTarget!==target){this._chaseTarget=target;
+      this.chaseGain.gain.setTargetAtTime(target,c.currentTime,.25);}
+    if(intensity<=0.01){this.nextChase=Math.max(this.nextChase,c.currentTime+.05);return;}
     const spb=60/152/2; // 8th notes at 152bpm
-    while(this.nextChase<c.currentTime+.18){ const t=this.nextChase, s=this.chaseStep%16;
+    if(this.nextChase<c.currentTime-.1)this.nextChase=c.currentTime+.03;
+    while(this.nextChase<c.currentTime+.35){ const t=this.nextChase, s=this.chaseStep%16;
       const roots=[55,55,65.4,49]; const bar=Math.floor(this.chaseStep/16)%4, root=roots[bar];
       if(s%4===0)this.drum(t,.9,120); if(s%8===4)this.drum(t,.5,300);
       if(s%2===0)this.stab(t,root*4,.16); if(s%2===1)this.stab(t,root*4*1.189,.10); // minor 3rd dissonance
@@ -1826,8 +1887,10 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
     this.musicStep=0;this.nextMusic=c.currentTime+.12;},
   setMusicMode(mode,intensity){this.musicMode=mode||"menu";
     this.musicIntensity=clamp(intensity||0,0,1);
-    if(this.ctx&&this.musicGain)this.musicGain.gain.setTargetAtTime(
-      this.musicOn?(mode==="menu"?.92:mode==="chase"?.78:.66):0,this.ctx.currentTime,.45);},
+    if(this.ctx&&this.musicGain){
+      const target=this.musicOn?(mode==="menu"?.92:mode==="chase"?.78:.66):0;
+      if(this._musicTarget!==target){this._musicTarget=target;
+        this.musicGain.gain.setTargetAtTime(target,this.ctx.currentTime,.45);}}},
   setMusicOn(on){this.musicOn=!!on;
     if(this.ctx&&this.musicGain)this.musicGain.gain.setTargetAtTime(on?.9:0,this.ctx.currentTime,.18);
     const b=$("musicBtn"),st=$("musicState");
@@ -1869,7 +1932,7 @@ const AU={ctx:null,master:null,vol:.85,noiseBuf:null,chaseGain:null,ambGain:null
       587.33,0,523.25,440,349.23,0,293.66,0,
       329.63,0,415.30,493.88,659.25,622.25,493.88,0];
     const bassLine=[0,0,2,0,1,0,2,3];
-    while(this.nextMusic<c.currentTime+.22){
+    while(this.nextMusic<c.currentTime+.38){
       const t=this.nextMusic,step=this.musicStep,s8=step%8,bar=Math.floor(step/8)%4;
       const chord=chords[bar],root=chord[0];
       const menu=mode==="menu",explore=mode==="explore",danger=mode==="danger",chase=mode==="chase";
@@ -3151,6 +3214,11 @@ for(const k in batches){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(batches[k]),gl.STATIC_DRAW);
   staticBufs[k]={buf:b,count:batches[k].length/11};}
 const dynBuf=gl.createBuffer();
+const MAT_P=new Float32Array(16),MAT_V=new Float32Array(16),MAT_MVP=new Float32Array(16);
+const DYN_POOL={plain:[],face:[],suit:[],skinTex:[],hairTex:[],soft:[],rainTex:[],
+  wood:[],desk:[],board:[],poster:[],clock:[],wall:[],floor:[],rug:[],
+  window:[],shelf:[],door:[],ceil:[]};
+const DYN_F32={};let dynBufCap=0;
 function drawBatch(tex,buf,count){gl.bindTexture(gl.TEXTURE_2D,glTex[tex]||glTex.plain);
   gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aUv);gl.enableVertexAttribArray(aCol);
@@ -3161,9 +3229,10 @@ function drawBatch(tex,buf,count){gl.bindTexture(gl.TEXTURE_2D,glTex[tex]||glTex
   gl.vertexAttribPointer(aNorm,3,gl.FLOAT,false,44,32);
   gl.drawArrays(gl.TRIANGLES,0,count);}
 /* matrices */
-function perspective(fov,asp,n,f){const t=1/Math.tan(fov/2),m=new Float32Array(16);
+function perspective(fov,asp,n,f,out){const t=1/Math.tan(fov/2),m=out||new Float32Array(16);
+  m.fill(0);
   m[0]=t/asp;m[5]=t;m[10]=(f+n)/(n-f);m[11]=-1;m[14]=2*f*n/(n-f);return m;}
-function viewMat(x,y,z,yaw,pitch,roll){
+function viewMat(x,y,z,yaw,pitch,roll,out){
   const cp=Math.cos(pitch),sp=Math.sin(pitch);
   const fx=Math.sin(yaw)*cp,fy=sp,fz=Math.cos(yaw)*cp;
   let rx=-Math.cos(yaw),ry=0,rz=Math.sin(yaw); // right
@@ -3173,13 +3242,13 @@ function viewMat(x,y,z,yaw,pitch,roll){
     const nrx=rx*cr+upx*sr,nry=ry*cr+upy*sr,nrz=rz*cr+upz*sr;
     upx=upx*cr-rx*sr;upy=upy*cr-ry*sr;upz=upz*cr-rz*sr;
     rx=nrx;ry=nry;rz=nrz;}
-  const m=new Float32Array(16);
+  const m=out||new Float32Array(16);
   m[0]=rx;m[1]=upx;m[2]=-fx;m[3]=0;
   m[4]=ry;m[5]=upy;m[6]=-fy;m[7]=0;
   m[8]=rz;m[9]=upz;m[10]=-fz;m[11]=0;
   m[12]=-(rx*x+ry*y+rz*z);m[13]=-(upx*x+upy*y+upz*z);m[14]=fx*x+fy*y+fz*z;m[15]=1;
   return m;}
-function mulMat(a,b){const o=new Float32Array(16);
+function mulMat(a,b,out){const o=out||new Float32Array(16);
   for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}
   return o;}
 /* ---------------- DEVICE / AUTO QUALITY ----------------
@@ -3209,30 +3278,45 @@ let EFFQ=computeQuality();
 function viewportSize(){const vv=window.visualViewport;
   return{w:Math.max(1,Math.round(vv?vv.width:innerWidth)),
          h:Math.max(1,Math.round(vv?vv.height:innerHeight))};}
+let lastResizeKey="";
 function resize(){const{w,h}=viewportSize();
   document.documentElement.style.setProperty("--app-h",h+"px");
   let scale=Math.min(devicePixelRatio||1,EFFQ.dprCap)*autoScale;
   const px=w*h*scale*scale;
   if(px>EFFQ.maxPixels)scale*=Math.sqrt(EFFQ.maxPixels/px);
   scale=Math.max(scale,.5);
+  const cw=Math.round(w*scale),ch=Math.round(h*scale);
+  const key=w+"x"+h+"@"+cw+"x"+ch;
+  if(key===lastResizeKey)return; // no canvas realloc churn (a stutter source)
+  lastResizeKey=key;
   canvas.style.width=w+"px";canvas.style.height=h+"px";
-  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+  canvas.width=cw;canvas.height=ch;
   gl.viewport(0,0,canvas.width,canvas.height);}
+let resizeQueued=false;
+function scheduleResize(){if(resizeQueued)return;resizeQueued=true;
+  requestAnimationFrame(()=>{resizeQueued=false;resize();});}
 function applyQuality(){EFFQ=computeQuality();
   document.body.classList.toggle("low-fx",!EFFQ.grain);resize();}
-let perfAcc=0,perfFrames=0,perfGood=0,frameDtSm=1/60;
+let perfAcc=0,perfFrames=0,perfGood=0,frameDtSm=1/60,particleScale=1;
 function perfTick(rawDt){if(rawDt<=0||rawDt>.25||document.hidden)return;
   frameDtSm=lerp(frameDtSm,rawDt,.08); // smoothed frame time for the watchdog
   perfAcc+=rawDt;perfFrames++;
-  if(perfAcc<1.6)return;
+  if(perfAcc<1.2)return;
   const fps=perfFrames/perfAcc;perfAcc=0;perfFrames=0;
-  if(fps<45&&autoScale>.5){autoScale=Math.max(.5,autoScale*.88);perfGood=0;resize();}
-  else if(fps>58&&autoScale<1){if(++perfGood>=2){
-    autoScale=Math.min(1,autoScale*1.07);perfGood=0;resize();}}
+  if(fps<45){perfGood=0;
+    /* shed load in order: particles first, then resolution, then grain */
+    if(particleScale>.3)particleScale=Math.max(.3,particleScale*.7);
+    if(autoScale>.45){autoScale=Math.max(.45,autoScale*.86);resize();}
+    document.body.classList.toggle("low-fx",!EFFQ.grain||autoScale<.72);}
+  else if(fps>57&&(autoScale<1||particleScale<1)){if(++perfGood>=2){
+    perfGood=0;
+    if(autoScale<1){autoScale=Math.min(1,autoScale*1.08);resize();}
+    else particleScale=Math.min(1,particleScale*1.35);
+    document.body.classList.toggle("low-fx",!EFFQ.grain||autoScale<.72);}}
   else perfGood=0;}
-addEventListener("resize",resize);
+addEventListener("resize",scheduleResize);
 addEventListener("orientationchange",()=>{setTimeout(resize,60);setTimeout(resize,320);});
-if(window.visualViewport)visualViewport.addEventListener("resize",resize);
+if(window.visualViewport)visualViewport.addEventListener("resize",scheduleResize);
 applyQuality();
 
 /* ---------------- GAME STATE ---------------- */
@@ -3676,7 +3760,17 @@ function resetGame(){G.stage=0;G.sub=0;G.power=false;G.hasFuse=false;G.hasKey=fa
 const keys={};let joyVec={x:0,y:0},touchSprint=false,touchCrouch=false;
 /* isTouchUI() is defined with the device/quality code above. */
 let interactHeld=false;
-addEventListener("keydown",e=>{keys[e.code]=true;
+/* Typing guard: when focus is in a text field (support message, player
+   name, room code, room search…) game key handlers must not capture or
+   preventDefault anything — Space and every other key type normally. */
+function isTypingEvent(e){
+  const el=(e&&e.target)||document.activeElement;
+  if(!el)return false;
+  const tag=el.tagName;
+  return tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||el.isContentEditable===true;}
+addEventListener("keydown",e=>{
+  if(isTypingEvent(e))return;
+  keys[e.code]=true;
   if(e.code==="KeyE")interactHeld=true;
   if(G.mode==="title"&&(e.code==="Enter"||e.code==="Space"))enterMenu();
   else if(G.mode==="playing"){
@@ -3991,7 +4085,10 @@ function micLevel(){if(!MIC.on||!MIC.analyser)return 0;
   if(MIC.level<.004)MIC.level=0;
   MIC.peak=Math.max(MIC.level,MIC.peak-.006);
   return MIC.level;}
-function updateMicMeter(){
+let micMeterT=0;
+function updateMicMeter(now){
+  if(now!==undefined&&now-micMeterT<90)return; // DOM writes at ~11Hz, not per frame
+  micMeterT=now||performance.now();
   vcTick();
   const lvl=MIC.on?micLevel():0;
   const fill=$("micMeterFill"),peakEl=$("micPeak"),txt=$("micLevelText"),hud=$("micFill");
@@ -6431,7 +6528,7 @@ function drawObjectiveItem(dyn,now){
 const dustPts=Array.from({length:150},(_,i)=>({x:(i*37%100)/100,y:(i*53%100)/100,z:(i*71%100)/100,s:.009+(i%5)*.004}));
 const rainPts=Array.from({length:240},(_,i)=>({x:(i*41%100)/100,y:(i*67%100)/100,z:(i*29%100)/100,s:.55+(i%7)*.09}));
 function drawParticles(dyn,camX,camY,camZ,yaw,now,rain){
-  const quality=EFFQ.particles;
+  const quality=EFFQ.particles*(typeof particleScale!=="undefined"?particleScale:1);
   const rx=-Math.cos(yaw),rz=Math.sin(yaw);
   const dustCount=Math.floor(dustPts.length*quality);
   for(let i=0;i<dustCount;i++){const d=dustPts[i];
@@ -6618,7 +6715,8 @@ function render(now){
   // Portrait screens get a wider vertical FOV so corridors stay readable
   // instead of collapsing into a narrow tunnel.
   if(asp<1.15)fov=Math.min(1.52,fov+(1.15-asp)*.48);
-  const mvp=mulMat(perspective(fov,asp,.07,185),viewMat(camX,camY,camZ,yaw,pitch,roll));
+  const mvp=mulMat(perspective(fov,asp,.07,185,MAT_P),
+    viewMat(camX,camY,camZ,yaw,pitch,roll,MAT_V),MAT_MVP);
   gl.clearColor(.006,.009,.013,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(U.uMVP,false,mvp);
   gl.uniform3f(U.uCam,camX,camY,camZ);
@@ -6667,9 +6765,8 @@ function render(now){
     drawBatch(k,staticBufs[k].buf,staticBufs[k].count);
     if(transparent)gl.depthMask(true);
   }
-  const dyn={plain:[],face:[],suit:[],skinTex:[],hairTex:[],soft:[],rainTex:[],
-    wood:[],desk:[],board:[],poster:[],clock:[],wall:[],floor:[],rug:[],
-    window:[],shelf:[],door:[],ceil:[]};
+  const dyn=DYN_POOL; // pooled vertex arrays, reused every frame
+  for(const k in dyn)dyn[k].length=0;
   if(mode==="cover"){
     if(!G.coverActors){
       const crowe=makeMonsterActor(45.25,52.6,0,"chase",0);
@@ -6726,23 +6823,38 @@ function render(now){
   const order=Object.keys(dyn).sort((a,b)=>{
     const rank=k=>k==="rainTex"?3:k==="soft"?2:k.startsWith("nm_")?1:0;
     return rank(a)-rank(b);});
-  for(const k of order){if(!dyn[k].length)continue;
+  for(const k of order){const arr=dyn[k];if(!arr.length)continue;
     const transparent=k==="soft"||k==="rainTex"||k.startsWith("nm_");
     if(transparent)gl.depthMask(false);
+    /* pooled Float32Array + grow-only GL buffer: no per-frame allocation
+       or buffer realloc, just a sub-data upload of the used range */
+    let pool=DYN_F32[k];
+    if(!pool||pool.length<arr.length){
+      let cap=pool?pool.length:4096;
+      while(cap<arr.length)cap*=2;
+      pool=DYN_F32[k]=new Float32Array(cap);}
+    pool.set(arr);
     gl.bindBuffer(gl.ARRAY_BUFFER,dynBuf);
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dyn[k]),gl.DYNAMIC_DRAW);
-    drawBatch(k,dynBuf,dyn[k].length/11);
+    if(dynBufCap<arr.length){
+      dynBufCap=Math.max(arr.length,Math.ceil(dynBufCap*1.6));
+      gl.bufferData(gl.ARRAY_BUFFER,dynBufCap*4,gl.DYNAMIC_DRAW);}
+    gl.bufferSubData(gl.ARRAY_BUFFER,0,pool.subarray(0,arr.length));
+    drawBatch(k,dynBuf,arr.length/11);
     if(transparent)gl.depthMask(true);}
 }
 
 /* ---------------- MAIN LOOP ---------------- */
 let lastT=performance.now(),ambEventT=6,previewDrawT=0,autosaveT=0;
+let lastFlashOp=-1;
 function loop(now){requestAnimationFrame(loop);
   const rawDt=(now-lastT)/1000;const dt=Math.min(rawDt,.05);lastT=now;G.time+=dt;
   perfTick(rawDt);
-  updateMicMeter();
+  syncSupportVisibility();
+  updateMicMeter(now);
   G.lightning=Math.max(0,(G.lightning||0)-dt*2.8);
-  $("flashWhite").style.opacity=(G.lightning*.17).toFixed(3);
+  const flashOp=Math.round(G.lightning*.17*200)/200;
+  if(flashOp!==lastFlashOp){lastFlashOp=flashOp;
+    $("flashWhite").style.opacity=flashOp;}
   G.thunderTimer-=dt;
   if(G.thunderTimer<=0){G.thunderTimer=rand(9,22);G.lightning=rand(.55,1);
     if(AU.ctx){setTimeout(()=>AU.thunder(rand(.22,.55)),rand(350,1100));
@@ -6753,7 +6865,7 @@ function loop(now){requestAnimationFrame(loop);
   if(AU.ctx){
     const musicMode=(G.mode==="title"||G.mode==="lobby"||G.mode==="preview"||G.mode==="dead"||G.mode==="won")?"menu":
       G.chase>.42?"chase":G.chase>.10||(G.nearestMonsterDist<15&&G.mode==="playing")?"danger":"explore";
-    AU.setMusicMode(musicMode,G.chase);AU.tickMusic();}
+    AU.setMusicMode(musicMode,G.chase);}
   if(G.mode==="playing"){
     SAVE.stats.playtime+=dt;
     autosaveT+=dt;if(autosaveT>=5){autosaveT=0;saveCheckpoint();}
@@ -6793,6 +6905,7 @@ requestAnimationFrame(loop);
 const SAVE={
   name:"Student",skin:0,lang:"en",volume:.85,mic:false,voice:true,music:true,sensitivity:1,smoothing:.65,difficulty:"normal",quality:"cinematic",
   checkpoint:null,chapters:{},achievements:{},
+  support:{deviceId:"",tickets:[],queue:[],activeId:""},
   stats:{playtime:0,deaths:0,escapes:0,runs:0,multiplayer:0,bestTime:null,maxNoise:0,chasesSurvived:0}};
 const ACHIEVEMENTS=[
  {id:"first_steps",name:"First Steps",desc:"Enter Ashford High."},
@@ -6822,13 +6935,29 @@ function freshStats(){return{playtime:0,deaths:0,escapes:0,runs:0,multiplayer:0,
   bestTime:null,maxNoise:0,chasesSurvived:0};}
 function refreshSaveNote(){const el=$("saveNote");if(!el)return;
 el.textContent=storageOK?t("saveNote"):t("saveOff");}
-function persistSave(force){try{
-    if(saveSuspended>0)return;
-    if(saveCleared&&!force)return; // after a reset, stay cleared until a real change
-    if(force)saveCleared=false;
+let saveTimer=null,savePendingForce=false;
+function writeSaveNow(){try{
     if(!storageOK)return;
     localStorage.setItem(SAVE_KEY,JSON.stringify(Object.assign({version:1,savedAt:Date.now()},SAVE)));
   }catch(e){try{storageOK=false;refreshSaveNote();}catch(_){}}}
+/* Writes are coalesced ~500ms off the frame path: JSON.stringify +
+   localStorage during gameplay was a periodic stutter. flushSave()
+   forces the pending write out (page hide / unload). */
+function persistSave(force){
+  if(saveSuspended>0)return;
+  if(saveCleared&&!force)return; // after a reset, stay cleared until a real change
+  if(force)saveCleared=false;
+  savePendingForce=savePendingForce||!!force;
+  if(saveTimer)return;
+  saveTimer=setTimeout(()=>{saveTimer=null;savePendingForce=false;writeSaveNow();},500);}
+function flushSave(){
+  if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
+  savePendingForce=false;
+  if(saveSuspended>0||saveCleared)return;
+  writeSaveNow();}
+function cancelPendingSave(){
+  if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
+  savePendingForce=false;}
 function loadSave(){
   try{localStorage.setItem(SAVE_KEY+".probe","1");localStorage.removeItem(SAVE_KEY+".probe");}
   catch(e){storageOK=false;return;}
@@ -6861,6 +6990,29 @@ function loadSave(){
     for(const k in d.chapters)if(d.chapters[k])SAVE.chapters[k]=true;
   if(d.achievements&&typeof d.achievements==="object")
     for(const a of ACHIEVEMENTS)if(d.achievements[a.id])SAVE.achievements[a.id]=true;
+  if(d.support&&typeof d.support==="object"){
+    const ds=d.support;
+    const tickets=Array.isArray(ds.tickets)?ds.tickets
+      .filter(x=>x&&typeof x==="object").slice(-30).map(x=>({
+        id:String(x.id||"").slice(0,60),token:String(x.token||"").slice(0,200),
+        lastSeenId:Number.isFinite(x.lastSeenId)?x.lastSeenId:0,
+        unread:Number.isFinite(x.unread)?Math.max(0,x.unread):0,
+        preview:String(x.preview||"").slice(0,160),
+        updatedAt:Number.isFinite(x.updatedAt)?x.updatedAt:0,
+        closed:!!x.closed,
+        messages:Array.isArray(x.messages)?x.messages.slice(-60):[]}))
+      .filter(x=>x.id):[];
+    let queue=Array.isArray(ds.queue)?ds.queue
+      .filter(q=>q&&typeof q==="object").slice(-20):[];
+    if(!tickets.length&&typeof ds.token==="string"&&ds.token){
+      /* migrate the single-ticket save shape */
+      tickets.push({id:"t-legacy",token:ds.token.slice(0,200),
+        lastSeenId:Number.isFinite(ds.lastSeenId)?ds.lastSeenId:0,
+        unread:0,preview:"",updatedAt:0,closed:false,messages:[]});
+      queue=queue.map(q=>Object.assign({ticketId:"t-legacy"},q));}
+    SAVE.support={deviceId:typeof ds.deviceId==="string"?ds.deviceId.slice(0,200):"",
+      tickets,queue,
+      activeId:typeof ds.activeId==="string"?ds.activeId.slice(0,60):""};}
   if(d.stats&&typeof d.stats==="object"){
     for(const k of["playtime","deaths","escapes","runs","multiplayer","maxNoise","chasesSurvived"])
       if(Number.isFinite(d.stats[k])&&d.stats[k]>=0)SAVE.stats[k]=d.stats[k];
@@ -6880,10 +7032,10 @@ function applySaveToMenu(){
     $("micBtn").classList.toggle("on",!!SAVE.mic);}
   VOICE.on=SAVE.voice!==false;syncVoiceBtn();AU.setMusicOn(SAVE.music!==false);
   skinIdx=SAVE.skin;selectSkin(SAVE.skin);applyQuality();refreshSaveNote();updateProfile();}
-addEventListener("pagehide",()=>{if(G.mode==="playing")saveCheckpoint();else persistSave();});
-addEventListener("beforeunload",()=>{if(G.mode==="playing")saveCheckpoint();else persistSave();});
+addEventListener("pagehide",()=>{if(G.mode==="playing")saveCheckpoint();flushSave();});
+addEventListener("beforeunload",()=>{if(G.mode==="playing")saveCheckpoint();flushSave();});
 document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="hidden"){persistSave();
+  if(document.visibilityState==="hidden"){flushSave();
     if(G.mode==="playing")pauseGame();}
   else if(AU.ctx&&AU.ctx.state==="suspended")
     AU.ctx.resume().catch(()=>{});});
@@ -7242,10 +7394,11 @@ $("resetSaveBtn").addEventListener("click",()=>{
     SAVE.name="Student";SAVE.skin=0;SAVE.volume=.85;SAVE.mic=false;SAVE.voice=true;SAVE.music=true;
     SAVE.sensitivity=1;SAVE.smoothing=.65;SAVE.difficulty="normal";SAVE.quality="cinematic";
     SAVE.checkpoint=null;SAVE.chapters={};SAVE.achievements={};SAVE.stats=freshStats();
+    SAVE.support={deviceId:"",tickets:[],queue:[],activeId:""};
     G.deaths=0;if(MIC.on)disableMic();
     applySaveToMenu();
     $("infoOverlay").classList.add("hidden");
-    saveSuspended--;saveCleared=true;
+    saveSuspended--;saveCleared=true;cancelPendingSave();
     try{localStorage.removeItem(SAVE_KEY);}catch(e){}
     AU.sting();toast(t("resetDone"),3200);});});
 function enterMenu(){setTimeout(()=>{if(!MIC.on&&!micDenied())enableMic();else updateMicBadge();},600);if(G.mode!=="title")return;
@@ -7450,12 +7603,25 @@ function updateCinematic(dt){
 
 
 /* ---------------- SUPPORT / BAN / MODERATION ----------------
-   Configurable placeholder endpoints: set window.ACCD_SUPPORT_ENDPOINT /
-   window.ACCD_BAN_ENDPOINT before this script (or edit the constants) to
-   connect a real backend. Empty = support keeps drafts honestly unsent,
-   ban check is skipped, and the game plays normally. */
-const SUPPORT_ENDPOINT=(typeof window!=="undefined"&&window.ACCD_SUPPORT_ENDPOINT)||"";
-const BAN_ENDPOINT=(typeof window!=="undefined"&&window.ACCD_BAN_ENDPOINT)||"";
+   In-game support chat against the ACCD V support backend: the player
+   messages support from inside the game (text / image / voice) and
+   replies from the AI supervisor and the owner appear back in this
+   panel. The panel lists ALL of the player's conversations; each opens
+   its own thread, and NEW TICKET starts another. Configure the backend
+   by setting, before this script runs:
+       window.ACCD_SUPPORT_API = "https://your-host/base"
+   (or edit SUPPORT_API_DEFAULT). Actions are POSTed as JSON to
+   {base}/createticket, {base}/playersend, {base}/playerpoll and
+   {base}/checkban, matching the ACCD V action contract; the result
+   may be returned bare or wrapped in {result:...} / {data:...}.
+   Ticket tokens + device id + offline queue live in the save.
+   Empty base (not connected yet) or unreachable backend: messages
+   queue in the save, retry automatically, and the panel says so.
+   The support button shows in menu/lobby only — never during gameplay
+   (a banned player can still reach it to appeal). */
+const SUPPORT_API_DEFAULT="";
+const SUPPORT_API=String((typeof window!=="undefined"&&
+  (window.ACCD_SUPPORT_API||window.ACCD_SUPPORT_ENDPOINT))||SUPPORT_API_DEFAULT).replace(/\/+$/,"");
 const MOD_WORDS=["fuck","shit","bitch","bastard","asshole","dick","pussy","nigger","faggot",
   "كلب","حمار","غبي","حقير","وسخ","قذر","زبالة","منحط","سافل"];
 function moderateText(text,context){
@@ -7472,31 +7638,302 @@ function moderateText(text,context){
   }catch(e){}
     if(typeof toast==="function")toast(t("modFiltered"),3200);}
   return{clean,flagged};}
-(function banCheck(){
-  if(!BAN_ENDPOINT||!navigator.onLine)return;
+
+const SUPPORT={imageFile:null,voiceBlob:null,voiceDur:0,recorder:null,chunks:[],
+  recStarted:0,pollTimer:null,flushing:false,open:false,view:"list",lastStatus:""};
+function supportSave(){
+  if(typeof SAVE==="undefined")return null;
+  if(!SAVE.support||typeof SAVE.support!=="object")
+    SAVE.support={deviceId:"",tickets:[],queue:[],activeId:""};
+  const s=SAVE.support;
+  if(!Array.isArray(s.tickets))s.tickets=[];
+  if(!Array.isArray(s.queue))s.queue=[];
+  if(typeof s.activeId!=="string")s.activeId="";
+  if(!s.deviceId){
+    try{s.deviceId="dev-"+[...crypto.getRandomValues(new Uint8Array(12))]
+      .map(b=>b.toString(16).padStart(2,"0")).join("");}
+    catch(e){s.deviceId="dev-"+Date.now().toString(36)+
+      Math.random().toString(36).slice(2,12);}
+    if(typeof persistSave==="function")persistSave(true);}
+  return s;}
+function supportTicket(id){
+  const s=supportSave();if(!s)return null;
+  return s.tickets.find(x=>x.id===id)||null;}
+function activeTicket(){
+  const s=supportSave();if(!s)return null;
+  return supportTicket(s.activeId)||null;}
+function newLocalTicket(){
+  const s=supportSave();if(!s)return null;
+  const tk={id:"t-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+    token:"",lastSeenId:0,unread:0,preview:"",updatedAt:Date.now(),
+    closed:false,messages:[]};
+  s.tickets.push(tk);
+  if(s.tickets.length>30)s.tickets.splice(0,s.tickets.length-30);
+  s.activeId=tk.id;persistSave(true);
+  return tk;}
+async function supportApi(action,payload){
+  if(!SUPPORT_API)throw new Error("not-configured");
+  const ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+  const to=ctl?setTimeout(()=>ctl.abort(),15000):null;
   try{
-    const id=(typeof SAVE!=="undefined"&&SAVE.name)||"player";
-    fetch(BAN_ENDPOINT+(BAN_ENDPOINT.includes("?")?"&":"?")+"player="+
-      encodeURIComponent(id)+"&cb="+Date.now(),{cache:"no-store"})
-      .then(r=>r.ok?r.json():null)
-      .then(info=>{
-        if(!info||!info.banned)return;
-        let days=Number(info.days)||0,hours=Number(info.hours)||0;
-        if(info.until){const ms=Math.max(0,Number(info.until)-Date.now());
-          days=Math.floor(ms/86400000);hours=Math.floor(ms%86400000/3600000);}
-        $("banText").textContent=t("bannedBody",{days,hours});
-        $("banScreen").classList.remove("hidden");
-      }).catch(()=>{});
-  }catch(e){}
-})();
-const SUPPORT={imageFile:null,voiceBlob:null,recorder:null,chunks:[]};
-function supportAddMsg(html){
-  const d=document.createElement("div");d.className="supportMsg";d.innerHTML=html;
-  $("supportMsgs").appendChild(d);}
+    const r=await fetch(SUPPORT_API+"/"+action,{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload||{}),signal:ctl?ctl.signal:undefined});
+    let data=null;try{data=await r.json();}catch(e){}
+    if(!r.ok)throw new Error("http "+r.status);
+    if(data&&typeof data==="object"){
+      if(data.result&&typeof data.result==="object")return data.result;
+      if(data.data&&typeof data.data==="object")return data.data;
+      if(data.error)throw new Error(String(data.error));}
+    return data;
+  }finally{if(to)clearTimeout(to);}}
+function blobToBase64(blob){return new Promise((res,rej)=>{
+  const fr=new FileReader();
+  fr.onload=()=>res(String(fr.result).split(",")[1]||"");
+  fr.onerror=()=>rej(fr.error||new Error("read"));fr.readAsDataURL(blob);});}
+async function imageToMedia(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();
+      i.onload=()=>res(i);i.onerror=rej;i.src=url;});
+    const scale=Math.min(1,1280/Math.max(img.naturalWidth||1,img.naturalHeight||1));
+    if(scale>=1&&file.size<900000)
+      return{kind:"image",dataBase64:await blobToBase64(file),mime:file.type||"image/png"};
+    const c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    const blob=await new Promise(res=>c.toBlob(res,"image/jpeg",.82));
+    if(blob)return{kind:"image",dataBase64:await blobToBase64(blob),mime:"image/jpeg"};
+  }catch(e){}finally{URL.revokeObjectURL(url);}
+  return{kind:"image",dataBase64:await blobToBase64(file),mime:file.type||"image/png"};}
+function supportMediaUrl(u){
+  if(!u)return"";
+  if(/^(https?:|data:|blob:)/.test(u))return u;
+  if(u[0]==="/"&&SUPPORT_API){try{return new URL(SUPPORT_API).origin+u;}catch(e){}}
+  return SUPPORT_API?SUPPORT_API+"/"+u.replace(/^\//,""):u;}
+function supportMsgHtml(m,queued){
+  const who=m.sender==="owner"?t("supportOwner"):
+    m.sender==="ai"?t("supportAI"):t("supportYou");
+  let html="<b>"+esc(who)+":</b> ";
+  if(m.body)html+=esc(m.body);
+  const kind=m.kind||(m.media&&m.media.kind)||"text";
+  const url=m.mediaUrl?supportMediaUrl(m.mediaUrl):
+    (m.media&&m.media.dataBase64?"data:"+m.media.mime+";base64,"+m.media.dataBase64:"");
+  if(url&&kind==="image")html+='<img src="'+esc(url)+'" alt="">';
+  if(url&&kind==="voice")html+='<audio controls src="'+esc(url)+'"></audio>';
+  if(queued)html+='<span class="supportQueuedTag">'+esc(t("supportQueuedTag"))+"</span>";
+  return html;}
+function supportPreviewOf(m){
+  if(!m)return"";
+  if(m.body)return String(m.body).slice(0,120);
+  if(m.kind==="image")return t("supportPhoto");
+  if(m.kind==="voice")return t("supportVoiceMsg");
+  return"";}
+function updateSupportBadge(){
+  const b=$("supportBadge");if(!b)return;
+  const s=supportSave();
+  const total=s?s.tickets.reduce((a,x)=>a+(x.unread||0),0):0;
+  b.textContent=total>9?"9+":String(total);
+  b.classList.toggle("show",total>0);}
+function updateSupportStatus(msg){
+  if(msg!==undefined)SUPPORT.lastStatus=msg;
+  const s=supportSave(),q=s?s.queue.length:0;
+  let text=SUPPORT.lastStatus||"";
+  if(q)text=t(SUPPORT_API?"supportQueued":"supportOffline",{n:q});
+  else if(!text)text=SUPPORT_API?
+    (s&&s.tickets.some(x=>x.token)?t("supportConnected"):"")
+    :t("supportNotConnected");
+  $("supportStatus").textContent=text;}
+function renderSupportList(){
+  const box=$("supportList");if(!box)return;
+  const s=supportSave();box.innerHTML="";
+  const tickets=s?s.tickets.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)):[];
+  if(!tickets.length){
+    const d=document.createElement("div");d.className="supportEmpty";
+    d.textContent=t("supportEmpty");box.appendChild(d);return;}
+  for(const tk of tickets){
+    const queued=s.queue.filter(q=>q.ticketId===tk.id).length;
+    const btn=document.createElement("button");
+    btn.type="button";btn.className="supportConv";
+    const when=tk.updatedAt?new Date(tk.updatedAt).toLocaleString(
+      SETTINGS.lang==="ar"?"ar":SETTINGS.lang==="es"?"es":"en",
+      {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+    const meta=[when,tk.closed?t("supportClosedTag"):"",
+      queued?t("supportQueuedCount",{n:queued}):""].filter(Boolean).join(" · ");
+    btn.innerHTML='<span class="scMain"><span class="scPreview">'+
+      esc(tk.preview||t("supportTitle"))+'</span><span class="scMeta">'+
+      esc(meta)+"</span></span>"+
+      (tk.unread?'<span class="scUnread">'+(tk.unread>9?"9+":tk.unread)+"</span>":"");
+    btn.addEventListener("click",()=>openSupportTicket(tk.id));
+    box.appendChild(btn);}}
+function renderSupportThread(){
+  const box=$("supportMsgs");if(!box)return;
+  box.innerHTML="";
+  const tk=activeTicket(),s=supportSave();
+  if(tk)for(const m of tk.messages||[]){
+    const d=document.createElement("div");
+    d.className="supportMsg "+(m.sender==="player"?"mine":
+      m.sender==="ai"?"ai":"theirs");
+    d.innerHTML=supportMsgHtml(m,false);box.appendChild(d);}
+  if(s&&tk)for(const q of s.queue){
+    if(q.ticketId!==tk.id)continue;
+    const d=document.createElement("div");d.className="supportMsg mine";
+    d.innerHTML=supportMsgHtml({sender:"player",body:q.body||"",
+      kind:q.media?q.media.kind:"text",media:q.media},true);
+    box.appendChild(d);}
+  box.scrollTop=box.scrollHeight;}
+function renderSupport(){
+  $("supportListWrap").classList.toggle("hidden",SUPPORT.view!=="list");
+  $("supportThreadWrap").classList.toggle("hidden",SUPPORT.view!=="thread");
+  if(SUPPORT.view==="list")renderSupportList();else renderSupportThread();
+  updateSupportBadge();updateSupportStatus();}
+function stripSupportMessages(messages){
+  return (Array.isArray(messages)?messages:[]).slice(-60).map(m=>({
+    id:m.id,sender:m.sender,kind:m.kind,body:m.body||null,
+    mediaUrl:m.mediaUrl||null,mime:m.mime||null,
+    durationSec:m.durationSec||null,createdAt:m.createdAt||null}));}
+function applySupportThread(tk,messages){
+  if(!tk)return;
+  tk.messages=stripSupportMessages(messages);
+  let maxId=tk.lastSeenId||0,newReplies=0;
+  for(const m of tk.messages){
+    if(m&&Number.isFinite(m.id)){
+      if(m.sender!=="player"&&m.id>(tk.lastSeenId||0))newReplies++;
+      if(m.id>maxId)maxId=m.id;}}
+  const last=tk.messages[tk.messages.length-1];
+  if(last){tk.preview=supportPreviewOf(last);
+    const at=Date.parse(last.createdAt||"");
+    tk.updatedAt=Number.isFinite(at)?at:Date.now();}
+  const viewing=SUPPORT.open&&SUPPORT.view==="thread"&&
+    supportSave()&&supportSave().activeId===tk.id;
+  if(viewing){tk.lastSeenId=maxId;tk.unread=0;}
+  else if(newReplies){
+    tk.unread=(tk.unread||0)+newReplies;
+    if(typeof toast==="function")toast(t("supportNewReply"),4200);}
+  persistSave(true);
+  if(SUPPORT.open)renderSupport();else updateSupportBadge();}
+function openSupportTicket(id){
+  const s=supportSave(),tk=supportTicket(id);
+  if(!s||!tk)return;
+  s.activeId=id;SUPPORT.view="thread";
+  tk.unread=0;
+  tk.lastSeenId=Math.max(tk.lastSeenId||0,
+    ...(tk.messages||[]).map(m=>(m&&m.id)||0));
+  persistSave(true);renderSupport();
+  pollSupportTicket(tk);flushSupportQueue();
+  setTimeout(()=>{try{$("supportText").focus();}catch(e){}},60);}
+async function deliverSupportItem(item){
+  const s=supportSave();
+  let tk=supportTicket(item.ticketId);
+  if(!tk){tk=newLocalTicket();item.ticketId=tk.id;}
+  const payload={body:item.body||undefined,media:item.media||undefined};
+  if(!tk.token){
+    const r=await supportApi("createticket",Object.assign({
+      playerName:((typeof SAVE!=="undefined"&&SAVE.name)||"Student").slice(0,80),
+      deviceId:s.deviceId},payload));
+    if(!r||!r.ticketToken)throw new Error("no-token");
+    tk.token=String(r.ticketToken);tk.closed=false;persistSave(true);
+    if(Array.isArray(r.messages))applySupportThread(tk,r.messages);
+    return r;}
+  const r=await supportApi("playersend",
+    Object.assign({ticketToken:tk.token},payload));
+  if(r&&Array.isArray(r.messages))applySupportThread(tk,r.messages);
+  return r;}
+async function flushSupportQueue(){
+  const s=supportSave();
+  if(!s||SUPPORT.flushing||!SUPPORT_API||!navigator.onLine||!s.queue.length)return;
+  SUPPORT.flushing=true;let sent=0;
+  try{
+    while(s.queue.length){
+      await deliverSupportItem(s.queue[0]);
+      s.queue.shift();sent++;persistSave(true);
+      if(SUPPORT.open)renderSupport();}
+  }catch(e){/* unreachable / not configured: stays queued, retried later */}
+  SUPPORT.flushing=false;
+  if(SUPPORT.open)renderSupport();
+  if(sent&&!s.queue.length)updateSupportStatus(t("supportSent"));}
+async function pollSupportTicket(tk){
+  if(!tk||!tk.token||!SUPPORT_API||!navigator.onLine)return;
+  try{
+    const r=await supportApi("playerpoll",{ticketToken:tk.token});
+    if(!r)return;
+    if(Array.isArray(r.messages))applySupportThread(tk,r.messages);
+    if(r.banned)showBan(r.banRemainingMs,r.banExpiresAt,r.banReason);
+    if(r.status==="closed"&&!tk.closed){
+      tk.closed=true;persistSave(true);
+      if(SUPPORT.open)renderSupport();
+      updateSupportStatus(t("supportClosed"));}
+  }catch(e){if(SUPPORT.open)updateSupportStatus(t("supportUnreachable"));}}
+async function pollAllSupport(){
+  const s=supportSave();if(!s)return;
+  for(const tk of s.tickets)await pollSupportTicket(tk);
+  flushSupportQueue();}
+/* Ban check against the same ACCD V API; banned players still reach
+   support (the button/panel sit above the ban screen) to appeal. */
+let banUntil=0,banTimer=null;
+function showBan(remainingMs,expiresAt,reason){
+  banUntil=expiresAt?Date.parse(expiresAt):NaN;
+  if(!Number.isFinite(banUntil)||banUntil<=Date.now())
+    banUntil=Date.now()+(Number(remainingMs)||0);
+  document.body.classList.add("banned");
+  $("banScreen").classList.remove("hidden");
+  const tick=()=>{
+    const ms=Math.max(0,banUntil-Date.now());
+    const mins=Math.ceil(ms/60000),days=Math.floor(mins/1440),
+      hours=Math.floor(mins%1440/60),minutes=mins%60;
+    $("banText").textContent=t("bannedBody",{days,hours,minutes})+
+      (reason?" — "+reason:"");
+    if(ms<=0){if(banTimer)clearInterval(banTimer);banTimer=null;
+      hideBan();checkBan();}};
+  tick();
+  if(banTimer)clearInterval(banTimer);
+  banTimer=setInterval(tick,1000);}
+function hideBan(){
+  document.body.classList.remove("banned");
+  $("banScreen").classList.add("hidden");}
+async function checkBan(){
+  const s=supportSave();
+  if(!s||!SUPPORT_API||!navigator.onLine)return;
+  try{
+    const r=await supportApi("checkban",{deviceId:s.deviceId});
+    if(r&&r.banned)showBan(r.remainingMs,r.expiresAt,r.reason);
+    else if(r&&!r.banned&&banUntil&&banUntil<=Date.now())hideBan();
+  }catch(e){}}
+/* Menu/lobby only: hide the support button once gameplay starts. */
+let supportVisMode="";
+function syncSupportVisibility(){
+  if(typeof G==="undefined")return;
+  if(G.mode===supportVisMode)return;
+  supportVisMode=G.mode;
+  const menu=G.mode==="title"||G.mode==="lobby"||G.mode==="preview";
+  document.body.classList.toggle("in-game",!menu);
+  if(!menu&&SUPPORT.open&&!document.body.classList.contains("banned"))
+    closeSupportPanel();}
+function closeSupportPanel(){
+  SUPPORT.open=false;$("supportPanel").classList.add("hidden");
+  if(SUPPORT.pollTimer){clearInterval(SUPPORT.pollTimer);SUPPORT.pollTimer=null;}}
 $("supportBtn").addEventListener("click",()=>{AU.init();AU.click();
-  $("supportPanel").classList.remove("hidden");});
-$("supportCloseBtn").addEventListener("click",()=>{AU.click();
-  $("supportPanel").classList.add("hidden");});
+  SUPPORT.open=true;$("supportPanel").classList.remove("hidden");
+  const s=supportSave();
+  SUPPORT.view=(s&&s.tickets.length)?"list":"thread";
+  /* no ticket is created until the first message is actually sent */
+  SUPPORT.lastStatus="";renderSupport();
+  flushSupportQueue();pollAllSupport();
+  if(SUPPORT.pollTimer)clearInterval(SUPPORT.pollTimer);
+  SUPPORT.pollTimer=setInterval(()=>{
+    const tk=activeTicket();
+    if(SUPPORT.view==="thread"&&tk)pollSupportTicket(tk);
+    else pollAllSupport();
+  },5000);});
+$("supportCloseBtn").addEventListener("click",()=>{AU.click();closeSupportPanel();});
+$("supportBackBtn").addEventListener("click",()=>{AU.click();
+  SUPPORT.view="list";SUPPORT.lastStatus="";renderSupport();pollAllSupport();});
+$("supportNewBtn").addEventListener("click",()=>{AU.click();
+  const s=supportSave();if(s)s.activeId=""; /* created on first send */
+  SUPPORT.view="thread";SUPPORT.lastStatus="";
+  renderSupport();
+  setTimeout(()=>{try{$("supportText").focus();}catch(e){}},60);});
 $("supportImgBtn").addEventListener("click",()=>$("supportFile").click());
 $("supportFile").addEventListener("change",e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -7513,38 +7950,68 @@ $("supportVoiceBtn").addEventListener("click",async()=>{
     SUPPORT.recorder=new MediaRecorder(stream);
     SUPPORT.recorder.ondataavailable=e=>{if(e.data.size)SUPPORT.chunks.push(e.data);};
     SUPPORT.recorder.onstop=()=>{
+      SUPPORT.voiceDur=(Date.now()-SUPPORT.recStarted)/1000;
       SUPPORT.voiceBlob=new Blob(SUPPORT.chunks,{type:SUPPORT.recorder.mimeType||"audio/webm"});
       const a=$("supportAudioPreview");a.src=URL.createObjectURL(SUPPORT.voiceBlob);
       a.classList.remove("hidden");btn.textContent=t("supportVoice");
       $("supportStatus").textContent="";};
+    SUPPORT.recStarted=Date.now();
     SUPPORT.recorder.start();
     btn.textContent=t("supportStop");
     $("supportStatus").textContent=t("supportRecording");
   }catch(e){$("supportStatus").textContent=t("supportMicFail");}});
+$("supportText").addEventListener("keydown",e=>{
+  if(e.code==="Enter"&&(e.ctrlKey||e.metaKey)){
+    e.preventDefault();$("supportSendBtn").click();}});
 $("supportSendBtn").addEventListener("click",async()=>{
   const raw=$("supportText").value.trim();
   if(!raw&&!SUPPORT.imageFile&&!SUPPORT.voiceBlob)return;
-  const mod=moderateText(raw,"support");
-  let html="<b>"+t("supportYou")+":</b> "+esc(mod.clean);
-  if(SUPPORT.imageFile)html+='<img src="'+URL.createObjectURL(SUPPORT.imageFile)+'" alt="">';
-  if(SUPPORT.voiceBlob)html+='<audio controls src="'+URL.createObjectURL(SUPPORT.voiceBlob)+'"></audio>';
-  supportAddMsg(html);
-  if(!SUPPORT_ENDPOINT){
-    $("supportStatus").textContent=t("supportOffline");return;}
+  const btn=$("supportSendBtn");if(btn.disabled)return;btn.disabled=true;
   try{
-    const fd=new FormData();
-    fd.append("message",mod.clean);
-    fd.append("player",(typeof SAVE!=="undefined"&&SAVE.name)||"");
-    fd.append("version",VERSION);
-    if(SUPPORT.imageFile)fd.append("image",SUPPORT.imageFile);
-    if(SUPPORT.voiceBlob)fd.append("voice",SUPPORT.voiceBlob,"voice-note.webm");
-    const r=await fetch(SUPPORT_ENDPOINT,{method:"POST",body:fd});
-    if(!r.ok)throw new Error("http "+r.status);
-    $("supportStatus").textContent=t("supportSent");
-    $("supportText").value="";SUPPORT.imageFile=null;SUPPORT.voiceBlob=null;
-    $("supportImgPreview").style.display="none";
+    const mod=moderateText(raw,"support");
+    let tk=activeTicket();
+    if(!tk||tk.closed)tk=newLocalTicket();
+    const items=[];
+    let body=mod.clean||undefined;
+    if(SUPPORT.imageFile){
+      items.push({ticketId:tk.id,body,media:await imageToMedia(SUPPORT.imageFile),at:Date.now()});
+      body=undefined;}
+    if(SUPPORT.voiceBlob){
+      items.push({ticketId:tk.id,body,media:{kind:"voice",
+        dataBase64:await blobToBase64(SUPPORT.voiceBlob),
+        mime:SUPPORT.voiceBlob.type||"audio/webm",
+        durationSec:Math.round(SUPPORT.voiceDur)||undefined},at:Date.now()});
+      body=undefined;}
+    if(body||!items.length)items.push({ticketId:tk.id,body,at:Date.now()});
+    const s=supportSave();
+    if(s){for(const it of items)s.queue.push(it);
+      if(s.queue.length>20)s.queue.splice(0,s.queue.length-20);
+      tk.preview=supportPreviewOf({body:mod.clean,
+        kind:items[0].media?items[0].media.kind:"text"});
+      tk.updatedAt=Date.now();
+      persistSave(true);}
+    $("supportText").value="";SUPPORT.imageFile=null;
+    SUPPORT.voiceBlob=null;SUPPORT.voiceDur=0;
+    $("supportImgPreview").style.display="none";$("supportFile").value="";
     $("supportAudioPreview").classList.add("hidden");
-  }catch(e){$("supportStatus").textContent=t("supportFailed");}});
+    SUPPORT.lastStatus="";renderSupport();
+    if(!SUPPORT_API){updateSupportStatus();return;}
+    updateSupportStatus(t("supportSending"));
+    await flushSupportQueue();
+  }catch(e){updateSupportStatus(t("supportFailed"));}
+  finally{btn.disabled=false;}});
+addEventListener("online",()=>{flushSupportQueue();pollAllSupport();checkBan();});
+/* Deferred so loadSave() has run: restore conversations/queue, check ban,
+   flush anything queued, then keep polling in the background so replies
+   (and bans) reach the player even with the panel closed. */
+setTimeout(()=>{
+  supportSave();renderSupport();
+  checkBan();flushSupportQueue();pollAllSupport();
+  setInterval(()=>{
+    checkBan();flushSupportQueue();
+    if(!SUPPORT.open)pollAllSupport();
+  },60000);
+},80);
 
 /* ---------------- VOICE CHAT (PeerJS audio mesh) ----------------
    Everyone in the room calls everyone else (smaller peer id initiates),
@@ -7866,6 +8333,7 @@ function kickCheater(conn,r,reason){
   if(LOBBY.inRoom)broadcastLobby();}
 Object.freeze(TOOL_DEFS);Object.freeze(MONSTER_DEFS);
 addEventListener("keydown",e=>{
+  if(isTypingEvent(e))return;
   if(G.mode==="playing"&&(e.code==="F12"||
     (e.ctrlKey&&e.shiftKey&&["KeyI","KeyJ","KeyC"].includes(e.code))))
     e.preventDefault();});

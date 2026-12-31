@@ -1462,7 +1462,7 @@ const $=id=>document.getElementById(id);
 /* ACCD version. Bump VERSION on EVERY build and publish, next to ACCD.html
    on GitHub Pages, a version.json like {"version":"1.2.0"} with the same
    string — installed copies compare it on launch and self-update. */
-const VERSION="1.3.1";
+const VERSION="1.3.2";
 (function autoUpdate(){
   try{
     if(!navigator.onLine)return;
@@ -3512,7 +3512,7 @@ const MONSTER_DEFS=[
   height:1.78,build:.88,speed:.94,hear:1.55,ability:"ears",limp:.05,skin:[.78,.62,.50],hair:[.30,.18,.12],
   outfit:[.30,.07,.22],shirt:[.78,.72,.66],tie:[.55,.36,.72],accent:[.72,.45,.9],hairStyle:"bun",prop:"glasses"},
  {id:"rook",name:"Coach Rook",short:"ROOK",zone:"Gym Hall",spawn:[54,10],yaw:-Math.PI/2,
-  height:1.90,build:1.18,speed:1.30,hear:.92,ability:"runner",limp:.015,skin:[.62,.45,.33],hair:[.05,.045,.04],
+  height:1.90,build:1.18,speed:1.18,hear:.92,ability:"runner",limp:.015,skin:[.62,.45,.33],hair:[.05,.045,.04],
   outfit:[.05,.30,.20],shirt:[.88,.88,.84],tie:[.95,.75,.20],accent:[.95,.75,.20],hairStyle:"crop",prop:"whistle"},
  {id:"bell",name:"Mr. Bell",short:"BELL",zone:"Science wing",spawn:[34,9],yaw:Math.PI,
   height:1.84,build:.94,speed:1.04,hear:1.05,ability:"silent",limp:.07,skin:[.90,.72,.56],hair:[.55,.52,.48],
@@ -3529,7 +3529,8 @@ const MONSTER_WAYPOINTS={
 function makeMonsterActor(x,z,yaw,state,variant){
   const v=Number.isInteger(variant)?variant:0,def=MONSTER_DEFS[v]||MONSTER_DEFS[0];
   return{x,z,yaw:yaw||0,variant:v,def,name:def.name,short:def.short,zone:def.zone,
-  speed:2.42*def.speed,baseSpeed:2.42*def.speed,slowTimer:0,anger:.05,state:state||"wander",
+  speed:3.39*def.speed,baseSpeed:3.39*def.speed,slowTimer:0,anger:.05,state:state||"wander",
+  surge:0,lungeT:0,lungeCd:0,recoverT:0,chaseT:0,
   target:null,lastHeard:null,path:[],pathI:0,repath:Math.random()*.5,stepAcc:0,anim:0,phase:Math.random()*6,
   screamCd:0,growlTimer:rand(2.5,6),breathTimer:rand(.4,1.4),loseTimer:0,searchTimer:0,
   alert:0,jaw:0,headTilt:0,headYaw:0,reach:0,listen:0,caught:false,attack:0,gaitAmp:0,moveSpeed:0,
@@ -3708,6 +3709,7 @@ function attractMonstersTo(x,z,radius,kind){
     if(d>radius*((m.def&&m.def.ability==="breaker"&&kind==="decoy")?.5:1))return;
     // A decoy can break a chase for the closest teachers; far ones flank it.
     if(m.state==="chase"&&i>1&&kind!=="decoy")return;
+    if(m.state==="wander"||m.state==="search")m.surge=Math.max(m.surge||0,.8);
     m.state="investigate";m.target={x:x+(i-1)*1.6,z:z+(i%2?1.4:-1.4)};
     m.lastHeard={x,z};m.repath=0;m.alert=Math.max(m.alert,.72);m.listen=1;m.headTilt=1;});}
 function openCache(cache){
@@ -3757,6 +3759,7 @@ function updateTools(dt){
       if(Math.hypot(m.x-tr.x,m.z-tr.z)<1.15){
         tr.armed=false;tr.t=0;
         m.slowTimer=(m.def&&m.def.ability==="breaker")?1.5:3.4;
+        m.lungeT=0;m.surge=0;m.chaseT=0;
         if(m.state==="chase"){m.state="search";m.searchTimer=2.6;m.target={x:m.x,z:m.z};}
         AU.metalDrop(panTo(tr.x,tr.z));AU.growl(.7,panTo(tr.x,tr.z),m.def&&m.def.id);
         toast(t("trapStepped",{name:m.short}),3600);
@@ -4597,9 +4600,11 @@ function closeNote(){$("noteOverlay").classList.add("hidden");G.mode="playing";A
 $("noteClose").addEventListener("click",closeNote);
 function angerMonster(a){
   for(const m of allMonsters()){m.anger=a;
-    // Much faster than before: a walking student (3.38 m/s) cannot stroll
-    // away from a chase; sprinting (6.15) escapes but is loud and drains.
-    m.speed=(2.35+a*1.45)*diff().speed*(m.def?m.def.speed:1);}}
+    // Fast teachers (v1.3.2): patrol ~2.5-3.2 m/s, investigate ~4-5,
+    // chase ~5.4-6.0 early (Rook ~6.9, above a 6.15 sprint) and hotter
+    // as anger rises. Escapable via hiding/tools: surge fades, a missed
+    // lunge leaves them recovering, and long chases wind them down.
+    m.speed=(3.35+a*.75)*diff().speed*(m.def?m.def.speed:1);}}
 function makeNoiseAt(who,radius){
   const heard=allMonsters()
     .map(m=>({m,d:Math.hypot(m.x-who.x,m.z-who.z)}))
@@ -4611,13 +4616,15 @@ function makeNoiseAt(who,radius){
       const ang=Math.atan2(o.m.x-who.x,o.m.z-who.z)+Math.PI;
       o.m.state="investigate";
       o.m.target={x:who.x+Math.sin(ang)*5.5,z:who.z+Math.cos(ang)*5.5};
-      o.m.lastHeard={x:who.x,z:who.z};o.m.repath=0;o.m.alert=Math.max(o.m.alert,.7);
+      o.m.lastHeard={x:who.x,z:who.z};o.m.repath=0;o.m.surge=Math.max(o.m.surge||0,.8);
+      o.m.alert=Math.max(o.m.alert,.7);
       o.m.listen=1;o.m.headTilt=1;}});}
 function monsterHunt(who,specific){
   const targets=specific?[specific]:allMonsters()
     .slice().sort((a,b)=>Math.hypot(a.x-who.x,a.z-who.z)-Math.hypot(b.x-who.x,b.z-who.z))
     .slice(0,2);
   for(const m of targets){
+    if(m.state!=="chase")m.surge=1; // burst of acceleration on hearing you
     if(m.state!=="chase"&&m.screamCd<=0){const p=G.player;
       const d=p?Math.hypot(m.x-p.x,m.z-p.z):20;
       AU.scream(clamp(1.12-d/50,.10,1),panTo(m.x,m.z),m.def&&m.def.id);m.screamCd=9.5;}
@@ -4790,6 +4797,12 @@ function patrolTarget(m){
 function updateMonsterActor(m,dt,players){
   const p=G.player;if(!m||!p)return;
   m.screamCd-=dt;if(m.slowTimer>0)m.slowTimer-=dt;
+  m.surge=Math.max(0,(m.surge||0)-dt*.5);
+  m.lungeCd=Math.max(0,(m.lungeCd||0)-dt);
+  m.recoverT=Math.max(0,(m.recoverT||0)-dt);
+  if(m.lungeT>0){m.lungeT-=dt;if(m.lungeT<=0)m.recoverT=.75;} // missed lunge = your window
+  if(m.state==="chase")m.chaseT=(m.chaseT||0)+dt;
+  else m.chaseT=Math.max(0,(m.chaseT||0)-dt*1.6);
   const dP=Math.hypot(m.x-p.x,m.z-p.z);
   let intendedSpeed=0,actualDist=0;
   if(G.isHost){
@@ -4805,13 +4818,15 @@ function updateMonsterActor(m,dt,players){
           if(m.state==="chase"||chasers.length<2)monsterHunt(pl.ref||pl,m);
           else{ // already two chasing: flank instead of stacking
             const ang=Math.atan2(m.x-pl.x,m.z-pl.z)+Math.PI;
-            m.state="investigate";
+            m.state="investigate";m.surge=Math.max(m.surge||0,.8);
             m.target={x:pl.x+Math.sin(ang)*5.5,z:pl.z+Math.cos(ang)*5.5};
             m.repath=0;m.alert=Math.max(m.alert,.72);}
         }else if(m.state!=="chase"){
+          if(m.state==="wander"||m.state==="search")m.surge=Math.max(m.surge||0,.8);
           m.state="investigate";m.target={x:pl.x,z:pl.z};m.repath=0;
           m.alert=Math.max(m.alert,.55);}
       }else if(d<2.1&&pl.noise>.04&&m.state!=="chase"){
+        m.surge=1;
         m.state="investigate";m.target={x:pl.x,z:pl.z};
         m.lastHeard={x:pl.x,z:pl.z};m.repath=0;}
     }
@@ -4823,15 +4838,15 @@ function updateMonsterActor(m,dt,players){
       if(best){m.target={x:best.x,z:best.z};m.lastHeard={x:best.x,z:best.z};m.loseTimer=0;}
       else{m.loseTimer+=dt;
         if(m.loseTimer>diff().lose){m.state="search";m.target=m.lastHeard||m.target;
-          m.searchTimer=3.4;m.repath=0;
+          m.searchTimer=2.6;m.repath=0;
           if(dP<34)AU.growl(clamp(1-dP/34,0,1)*.55,panTo(m.x,m.z));}}
     }
     const atTarget=m.target&&Math.hypot(m.x-m.target.x,m.z-m.target.z)<1.35;
     const searching=(m.state==="investigate"||m.state==="search")&&atTarget;
     if(searching){
       m.searchTimer-=dt;m.headTilt=1;m.listen=1;
-      m.yaw+=Math.sin(G.time*1.25+(m.variant||0)*1.7)*dt*.8;
-      if(m.searchTimer<=-3.0){m.state="wander";m.target=null;m.searchTimer=0;m.alert=.16;}
+      m.yaw+=Math.sin(G.time*1.7+(m.variant||0)*1.7)*dt*1.25;
+      if(m.searchTimer<=-1.7){m.state="wander";m.target=null;m.searchTimer=0;m.alert=.16;}
     }
     if(!m.target||(m.state==="wander"&&Math.hypot(m.x-m.target.x,m.z-m.target.z)<1.5)){
       if(m.state!=="chase"){m.state="wander";
@@ -4840,8 +4855,8 @@ function updateMonsterActor(m,dt,players){
     m.repath-=dt;
     if(m.repath<=0&&m.target&&!searching){
       m.path=findPath(m.x,m.z,m.target.x,m.target.z);m.pathI=0;
-      m.repath=((m.state==="chase"?.55:m.state==="investigate"?.9:1.8)
-        +(m.variant||0)*.07+Math.random()*.12)*(dP>34?1.9:1);}
+      m.repath=((m.state==="chase"?.28:m.state==="investigate"?.45:1.1)
+        +(m.variant||0)*.04+Math.random()*.06)*(dP>34?1.9:1);}
     let tx=null,tz=null;
     if(m.path&&m.path.length){
       while(m.pathI<m.path.length-1&&
@@ -4851,7 +4866,7 @@ function updateMonsterActor(m,dt,players){
         clearMovementPath(m.x,m.z,m.path[m.pathI+1][0],m.path[m.pathI+1][1],NAV_RADIUS*.9))
         m.pathI++;
       tx=m.path[m.pathI][0];tz=m.path[m.pathI][1];
-      if(m.state==="chase"&&m.target&&
+      if((m.state==="chase"||m.state==="investigate")&&m.target&&
          clearMovementPath(m.x,m.z,m.target.x,m.target.z,NAV_RADIUS*.9)){
         tx=m.target.x;tz=m.target.z;}
     }else if(m.target&&clearMovementPath(m.x,m.z,m.target.x,m.target.z,NAV_RADIUS*.9)){
@@ -4859,7 +4874,7 @@ function updateMonsterActor(m,dt,players){
     /* --- movement + separation + stuck recovery --- */
     if(m.unstickTimer>0){
       m.unstickTimer-=dt;
-      intendedSpeed=m.speed*.72;
+      intendedSpeed=m.speed*.9;
       const uk=1-Math.exp(-dt*8);
       m.vx=lerp(m.vx||0,m.unstickX*intendedSpeed,uk);
       m.vz=lerp(m.vz||0,m.unstickZ*intendedSpeed,uk);
@@ -4869,11 +4884,18 @@ function updateMonsterActor(m,dt,players){
       let dx=tx-m.x,dz=tz-m.z;const d=Math.hypot(dx,dz);
       if(d>.12){
         const ab=m.def?m.def.ability:"";
-        intendedSpeed=m.speed*(m.state==="chase"?(ab==="runner"?1.42:1.30):
-          m.state==="investigate"?(ab==="silent"?1.04:.94):
-          m.state==="search"?(ab==="breaker"?.78:.58):.66);
-        intendedSpeed=Math.min(intendedSpeed,5.85);
-        if(m.slowTimer>0)intendedSpeed*=.32;
+        intendedSpeed=m.speed*(m.state==="chase"?(ab==="runner"?1.80:1.72):
+          m.state==="investigate"?(ab==="silent"?1.26:1.18):
+          m.state==="search"?(ab==="breaker"?1.00:.90):.80);
+        intendedSpeed=Math.min(intendedSpeed,5.9+diff().speed);
+        if(m.state==="chase"||m.state==="investigate")
+          intendedSpeed*=1+.15*(m.surge||0); // acceleration burst on fresh noise
+        if(m.state==="chase"&&(m.chaseT||0)>6)
+          intendedSpeed*=Math.max(.86,1-((m.chaseT||0)-6)*.035); // long chase winds them
+        intendedSpeed=Math.min(intendedSpeed,7.3);
+        if(m.lungeT>0)intendedSpeed=Math.min(intendedSpeed*1.42,8.8);
+        else if(m.recoverT>0)intendedSpeed*=.70;
+        if(m.slowTimer>0){intendedSpeed*=.32;m.lungeT=0;}
         dx/=d;dz/=d;
         // separation: teachers do not overlap/stack in doorways
         for(const o of allMonsters()){if(o===m)continue;
@@ -4884,20 +4906,31 @@ function updateMonsterActor(m,dt,players){
         let dy=wantYaw-m.yaw;
         while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
         // proportional turn with a capped rate: bodies swing round smoothly
-        const turnCap=dt*(m.state==="chase"?4.4:3.1);
-        m.yaw+=clamp(dy*(1-Math.exp(-dt*(m.state==="chase"?6.5:4.6))),-turnCap,turnCap);
+        const turnCap=dt*(m.lungeT>0?3.2:m.state==="chase"?6.4:
+          m.state==="investigate"?5.2:4.2);
+        m.yaw+=clamp(dy*(1-Math.exp(-dt*(m.state==="chase"?9.5:
+          m.state==="investigate"?7.5:5.5))),-turnCap,turnCap);
         // move mostly where the body faces while turning (natural, no strafing)
         const faceX=Math.sin(m.yaw),faceZ=Math.cos(m.yaw);
         const align=clamp(faceX*dx+faceZ*dz,0,1);
-        const stepSpeed=intendedSpeed*(.32+.68*align);
+        /* lunge: close, facing you, clear line — a committed grab-dash.
+           It overshoots if you sidestep, then they recover slowly. */
+        if(m.state==="chase"&&m.lungeCd<=0&&m.lungeT<=0&&m.recoverT<=0&&
+           m.slowTimer<=0&&align>.72&&m.target&&tx===m.target.x&&tz===m.target.z){
+          const dTgt=Math.hypot(m.target.x-m.x,m.target.z-m.z);
+          if(dTgt>2.1&&dTgt<4.3){m.lungeT=.38;m.lungeCd=2.7;m.reach=1;m.jaw=1;
+            if(dP<20)AU.growl(.85,panTo(m.x,m.z),m.def&&m.def.id);}}
+        const alignFloor=m.state==="chase"?.48:m.state==="investigate"?.40:.32;
+        const stepSpeed=intendedSpeed*(alignFloor+(1-alignFloor)*align);
         // velocity eases toward the desired heading/speed (accel + decel)
-        const vk=1-Math.exp(-dt*7);
+        const vk=1-Math.exp(-dt*(m.lungeT>0?14:m.state==="chase"?10.5:
+          m.state==="investigate"?8.5:5.5));
         m.vx=lerp(m.vx||0,dx*stepSpeed,vk);
         m.vz=lerp(m.vz||0,dz*stepSpeed,vk);
         actualDist=moveEntity(m,m.vx*dt,m.vz*dt,NAV_RADIUS);
         intendedSpeed=stepSpeed;
         m.stepAcc+=actualDist;
-        if(m.stepAcc>2.05){m.stepAcc=0;
+        if(m.stepAcc>1.55+intendedSpeed*.13){m.stepAcc=0;
           if(dP<32)AU.monsterStep(clamp(1-dP/32,0,1)*.72*((m.def&&m.def.ability==="silent")?.20:1),panTo(m.x,m.z),m.def&&m.def.id);}
       }}else{ // searching / no target: glide to a stop, never freeze mid-stride
       const dk=1-Math.exp(-dt*6);
